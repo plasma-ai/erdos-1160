@@ -410,8 +410,13 @@ review:
     Challenge.lean contains 41 intentional uses of sorry, one for each
     compared theorem. The axiom guards in scripts/StatementCheck.lean
     cover all 41 selected theorems and the four-input pointwise theorem.
-    A clean Lean build, the axiom check for this source tree and
-    independent kernel verification are pending.
+    For this source tree a clean Lean build and the axiom check passed,
+    and Comparator accepted the 41 selected theorems with Lean's kernel.
+    Comparator ran on macOS without its sandbox. NanoDa did not finish
+    within the available memory, and con-ron and con-leche stopped at a
+    20 GB memory limit, so no second kernel has checked this source
+    tree. blueprint/verify.sh reproduced the reference logs for the
+    pointwise calculations.
     No independent review of the formalization has been recorded.
 
 alignment:
