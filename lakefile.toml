@@ -1,0 +1,31 @@
+name = "Erdos1160"
+defaultTargets = ["OddOrder", "Erdos1160", "Challenge", "Solution"]
+
+# No silently-introduced implicit binders anywhere in the corpus.
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.35.0"
+
+# Import closure of `OddOrder.FeitThompson`, `OddOrder.Isaacs.Ch05_Transfer.Main` and
+# `OddOrder.Isaacs.Ch10_MoreTransfer.Yoshida` from yawara/odd-order, under their upstream
+# module names.
+[[lean_lib]]
+name = "OddOrder"
+srcDir = "vendor/OddOrder"
+globs = ["OddOrder.+"]
+
+[[lean_lib]]
+name = "Erdos1160"
+globs = ["Erdos1160.+"]
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

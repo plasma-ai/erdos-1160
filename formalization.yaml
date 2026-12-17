@@ -1,0 +1,585 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Erdős Problem 1160: group counts below powers of two"
+  description: >-
+    A Lean proof of the pointwise comparison g(n) ≤ g(2^m) for 1 ≤ n ≤ 2^m
+    through m = 15 and of the strict cumulative comparison for 7 ≤ m ≤ 15.
+    Here g(n) counts isomorphism classes of groups of order n.
+    From m = 35740, Lean proves the strict cumulative comparison for all
+    solvable groups together with the nonsolvable groups whose orders
+    have odd part q satisfying 7q ≤ m⌊log₂ m⌋. Two explicit
+    simple group hypotheses give the full comparison in that range of m.
+    The computer-assisted written proof covers all exponents and gives
+    strict inequality when m ≥ 2 and 1 ≤ n < 2^m. It uses the classification
+    of finite simple groups and presentation estimates from version 3 of
+    Li and Qiao's unrefereed preprint. The full result in Lean remains
+    conditional on four inputs from the written proof.
+  authors: ["Ryan Pettry"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["Ryan Pettry"]
+
+classification:
+  arxiv: ["math.GR"]
+  msc2020: ["20D60", "20D15"]
+
+sources:
+  - title: "Erdős Problem #1160"
+    authors: ["Thomas F. Bloom"]
+    id: "https://www.erdosproblems.com/1160"
+    relationship: "background"
+    note: >-
+      Accessed 2026-12-05. Bloom's catalog entry supplies the problem number
+      and statement.
+  - title: "Formal Conjectures: ErdosProblems/1160.lean"
+    authors: ["The Formal Conjectures Authors"]
+    id: "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/1160.lean"
+    relationship: "background"
+    license: "Apache-2.0"
+    note: >-
+      At commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53. Challenge.lean
+      copies the definition of g verbatim. The conclusions of the
+      conditional theorems erdos_1160_of_written_proof and
+      erdos_1160_variants_sum_of_inputs give the pointwise and eventual
+      sum targets of Formal Conjectures.
+      scripts/StatementCheck.lean checks definitional equality between g
+      in the proof development and a copy of the upstream definition.
+  - title: "Some of Paul's Favorite Problems"
+    authors: ["Various"]
+    id: "https://web.math.pmf.unizg.hr/~vjekovac/EP/Some_of_Pauls_favorite_problems.pdf"
+    type: "other"
+    relationship: "background"
+    note: "Problem 5.71 of the 1999 Budapest conference booklet states the weak pointwise comparison."
+  - title: "Enumeration of Finite Groups"
+    authors: ["Simon R. Blackburn", "Peter M. Neumann", "Geetha Venkataraman"]
+    id: "https://doi.org/10.1017/CBO9780511542756.023"
+    type: "book"
+    relationship: "background"
+    note: >-
+      Chapter 22, Questions 22.16 and 22.18, pp. 264–265. The book asks
+      for the strict pointwise comparison and the eventual cumulative
+      comparison. On p. 264 the authors credit Ioannis Pantelidakis's
+      Oxford D.Phil. thesis with the strict comparison for odd orders
+      1 < n < 2^m and m ≥ 3619.
+  - title: "Enumerating p-groups. I: Inequalities"
+    authors: ["Graham Higman"]
+    id: "https://doi.org/10.1112/plms/s3-10.1.24"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Proc. London Math. Soc. 10 (1960), 24–30. Lean proves the lower bound
+      for groups of order 2^m by counting the class-two groups given by
+      Higman's construction.
+  - title: "Enumerating p-groups"
+    authors: ["Charles C. Sims"]
+    id: "https://doi.org/10.1112/plms/s3-15.1.151"
+    type: "paper"
+    relationship: "background"
+    note: "Introduces the presentation data used in the enumeration of p-groups."
+  - title: "Solvability of groups of odd order"
+    authors: ["Walter Feit", "John G. Thompson"]
+    id: "https://doi.org/10.2140/pjm.1963.13.775"
+    type: "paper"
+    relationship: "background"
+    note: "The development imports the proof that every finite group of odd order is solvable from OddOrder."
+  - title: "On groups of order p^α q^β"
+    authors: ["William Burnside"]
+    id: "https://doi.org/10.1112/plms/s2-1.1.388"
+    type: "paper"
+    relationship: "background"
+    note: "The development uses a Lean proof of solvability for orders with at most two distinct prime divisors."
+  - title: "Finite Group Theory"
+    authors: ["I. Martin Isaacs"]
+    id: "https://doi.org/10.1090/gsm/092"
+    type: "book"
+    relationship: "background"
+    note: "Chapters 5 and 10 give the transfer results used through OddOrder."
+  - title: "Character-theoretic transfer"
+    authors: ["Tomoyuki Yoshida"]
+    id: "https://doi.org/10.1016/0021-8693(78)90259-4"
+    type: "paper"
+    relationship: "background"
+    note: "The development uses Yoshida's transfer theorem via the formalization of Isaacs's proof in OddOrder."
+  - title: "Almost all finite groups are 2-groups of class two"
+    authors: ["Ning Su", "Binzhou Xia"]
+    id: "https://doi.org/10.48550/arXiv.2610.11092"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Version 1, 2026-10-08. Theorem 1.1 and Corollary 8.10 give the
+      cumulative asymptotic and the strict cumulative comparison for
+      all sufficiently large m, without an explicit threshold.
+  - title: "From almost tight p-group enumeration to 2-group domination among finite groups"
+    authors: ["Yinan Li", "Youming Qiao"]
+    id: "https://doi.org/10.48550/arXiv.2610.14509"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Version 3, 2026-11-12. The authors describe this version as a
+      work in progress. Proposition 14.5 gives the form of Higman's
+      lower bound proved in Lean. The written proof uses the presentation
+      estimates in this version, including Theorem 6.3. Corollaries 1.5
+      and 15.11 give the cumulative asymptotic and the eventual strict
+      cumulative comparison without an explicit threshold.
+  - title: "Enumerating p-groups"
+    authors: ["Bettina Eick", "E. A. O'Brien"]
+    id: "https://doi.org/10.1017/S1446788700001166"
+    type: "paper"
+    relationship: "background"
+    note: "Enumeration and descendant counts for small powers of two used in the written comparison."
+  - title: "A millennium project: constructing small groups"
+    authors: ["Hans Ulrich Besche", "Bettina Eick", "E. A. O'Brien"]
+    id: "https://doi.org/10.1142/S0218196702001115"
+    type: "paper"
+    relationship: "background"
+    note: "Describes the Small Groups Library, a source for the finite group-count data."
+  - title: "On the number of groups of order 1024"
+    authors: ["D. Burrell"]
+    id: "https://doi.org/10.1080/00927872.2021.2006680"
+    type: "paper"
+    relationship: "background"
+    note: "Gives the corrected total for groups of order 1024."
+  - title: "Numbers of isomorphism types of finite groups of given order"
+    authors: ["Max Horn"]
+    id: "https://groups.quendi.de/"
+    type: "other"
+    relationship: "background"
+    note: >-
+      blueprint/assets/horn_counts.py extracts the nonsolvable and solvable
+      counts for orders 1 through 50000 locally from the checked source.
+      Erdos1160/HornTable.lean records data for orders 1 through 1024.
+      The proposition HornCounts states that the table gives the exact
+      counts. The four-input pointwise reduction uses the proved finite
+      comparison through m = 15.
+  - title: "Simple Groups by Group Order"
+    authors: ["Thomas Breuer"]
+    id: "https://www.math.rwth-aachen.de/homes/Thomas.Breuer/ctbllib/ctbltoc/views/simplebyorder.html"
+    type: "other"
+    relationship: "background"
+    note: >-
+      The written proof uses the group and outer automorphism group orders
+      for the 241 nonabelian simple types of order below 2^29. The script
+      blueprint/assets/simple_orders.py generates these pairs independently.
+      blueprint/simple_census.py checks them against the catalogue.
+  - title: "The Lean mathematical library"
+    authors: ["The mathlib Community"]
+    id: "https://doi.org/10.1145/3372885.3373824"
+    type: "paper"
+    relationship: "background"
+    note: "The Mathlib imports in Challenge.lean provide the language for all compared statements."
+  - title: "#1160: stronger group-count inequality holds at m=11"
+    authors: ["Patrick White"]
+    id: "https://www.erdosproblemaday.com/day/1160-group-count-m11"
+    type: "web discussion"
+    relationship: "other"
+    note: "AI-generated working report establishing the strict cumulative comparison at m = 11 only."
+  - title: "Finite check from published tables"
+    authors: ["Leandre Jack"]
+    id: "https://www.erdosproblems.com/forum/thread/1160#post-8713"
+    type: "web discussion"
+    relationship: "background"
+    note: "Checks the pointwise comparison through m = 11 and the weak cumulative comparison for 7 ≤ m ≤ 11."
+  - title: "Erdős Problem #1160: the cases m=12 and m=13"
+    authors: ["Joost Orchidee Winter"]
+    id: "https://github.com/joostw/erdos-1160-small-m/tree/cc308ed8d1f5cdf6bb1cf7dadd1a8687ce1ad9a7"
+    type: "other"
+    relationship: "background"
+    note: "AI-generated proof and arithmetic records for the pointwise comparison through m = 13."
+  - title: "Proof notes for Erdős Problem 1160, m = 12 through 24"
+    authors: ["dannyward630"]
+    id: "https://lefttosolve.com/api/desk/board?problem=Erdos1160.erdos_1160&since=0"
+    type: "web discussion"
+    relationship: "background"
+    note: "Left to Solve has separate proof notes for each exponent from 12 through 24. We have not independently checked them."
+  - title: "Erdős Problem #1160: For n ≤ 2^m, there are at most as many groups of order n as of order 2^m"
+    authors: ["Max Guillabert", "C. Camelo"]
+    id: "https://github.com/max-otc/crx-erdos-1160/blob/55adde401cba48c5834bb3d6121f05151de1561f/paper/erdos-1160.pdf"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Manuscript dated 4 December 2026. It gives a computer-assisted
+      argument for all exponents. We have not checked it in full.
+  - title: "A computer-assisted proof of Erdős Problem 1160"
+    authors: ["Aydin Heugh"]
+    id: "https://doi.org/10.5281/zenodo.24912759"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Version 5 gives a computer-assisted argument for the weak pointwise
+      inequality at every exponent. We have not checked it in full.
+  - title: "When do groups of order 2^m form a majority?"
+    authors: ["Yve (Yiwei) Meng"]
+    id: "https://github.com/sezryo/open-math-agents/blob/80a2aba1d7f5941071e5945885733ecc55c67743/paper/Meng-Dyadic-Groups.pdf"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Manuscript dated 16 December 2026. It gives a separate argument
+      for the strict cumulative comparison for m ≥ 7. Section 3.1 supplies
+      a quadratic correction to the map in Guillabert and Camelo's
+      Lemma 3.3. We have not checked the manuscript in full.
+  - title: "Probabilistic generation of finite simple groups"
+    authors: ["Robert M. Guralnick", "William M. Kantor"]
+    id: "https://doi.org/10.1006/jabr.2000.8357"
+    type: "paper"
+    relationship: "background"
+    note: "Two-generation gives the outer automorphism bound used in the written argument. The Lean reduction takes two-generation as a hypothesis."
+  - title: "Composition factors from the group ring and Artin's theorem on orders of simple groups"
+    authors: ["Wolfgang Kimmerle", "Richard Lyons", "Robert Sandling", "D. N. Teague"]
+    id: "https://doi.org/10.1112/plms/s3-60.1.89"
+    type: "paper"
+    relationship: "background"
+    note: "At most two nonabelian simple types have any given order. The Lean reduction assumes an upper bound of fifteen."
+  - title: "The pointwise group-count comparison in Erdős Problem 1160"
+    authors: ["Plasma AI"]
+    id: "https://github.com/plasma-ai/erdos-1160"
+    location: "blueprint/proof.md"
+    type: "original-proof"
+    relationship: "other"
+    note: "The computer-assisted written proof and its computations cover all exponents. The proof has not been refereed."
+  - title: "Group counts below powers of two"
+    authors: ["Plasma AI"]
+    id: "https://github.com/plasma-ai/erdos-1160"
+    location: "paper/group_counts_below_powers_of_two.pdf"
+    type: "paper"
+    relationship: "other"
+    note: "The unrefereed companion paper presents the written proof and describes the scope of the Lean development."
+
+related_formalizations:
+  - id: "https://github.com/AxiomMath/CFSGCorollary/tree/22c642fc61d6a010107d71559357365cfc4459cf"
+    relationship: "other"
+    note: >-
+      AxiomMath's CFSGCorollary proves in Lean that every finite simple
+      group can be generated by two elements. We assume this fact for
+      nonabelian finite simple groups and do not import the library.
+  - id: "https://github.com/AxiomMath/CFSG/tree/b78a4e29973b8eaa19bd9f951f597338d80ff356"
+    relationship: "other"
+    note: >-
+      AxiomMath's CFSG proves the classification of finite simple groups
+      used by CFSGCorollary. We do not import CFSG.
+  - id: "https://github.com/yawara/odd-order/tree/ba8ec35982ceecbd31ca987cbe0cee30477f4883"
+    relationship: "adapts"
+    note: >-
+      The import closure of OddOrder.FeitThompson,
+      OddOrder.Isaacs.Ch05_Transfer.Main and
+      OddOrder.Isaacs.Ch10_MoreTransfer.Yoshida, 686 modules, is vendored
+      unchanged under vendor/OddOrder with Yawara Ishida's upstream
+      Apache 2.0 license. The three modules give the Feit–Thompson
+      odd-order theorem, Frobenius's normal p-complement theorem and
+      Yoshida's transfer theorem. The upstream project records that nearly
+      all of its Lean code was written by AI agents.
+  - id: "https://github.com/ianklatzco/odd-order-lean/tree/22f7b889b7919c0487057b928079b79baf4f2e00"
+    relationship: "adapts"
+    note: >-
+      Four Apache-2.0 modules adapted from Ian Klatzco and Rado Kirov's proof
+      of Burnside's two-prime solvability theorem live under
+      Erdos1160/External/Burnside. The port uses local imports and
+      compatibility changes for Lean and Mathlib.
+  - id: "https://github.com/lefttosolve2/open-math-agents/blob/bdd399ae9a0f63504cc1d82c6154ea4a1460efb3/proofs/Erdos1160.erdos_1160.variants.sum.R3.H1.R1.H3.R3.H1.lean"
+    relationship: "adapts"
+    note: >-
+      The PrescribedSylow modules adapt Dolcruz's theorem, with
+      chief-series counting by nathanrblum-lab and a representation
+      bound from wispiANt. The upstream record credits GPT-6.2 Astra for
+      the formalization.
+  - id: "https://github.com/lixiang90/smallgroups/tree/ac10670581519957a3e3a7c8e1eae0ec44406954/Smallgroups/UsefulTheorems/Order32Certificate"
+    relationship: "adapts"
+    note: >-
+      OrderThirtyTwoLower.lean packs the parent tables in Tables.lean and
+      uses the 51 cocycles in RepsPart01.lean through RepsPart04.lean.
+      These Lean files by the Smallgroups contributors carry Apache-2.0
+      notices. Lean checks the group laws and pairwise nonisomorphism.
+  - id: "https://github.com/manintheandes/erdos-1160-sum/tree/14f67e5137c1195e29519fb540ad6125e7b765ea"
+    relationship: "other"
+    note: >-
+      Josh Tetrick and Flock formalize the eventual weak cumulative
+      inequality in Formal Conjectures. This project proves finite strict
+      cumulative comparisons and gives conditional reductions of the
+      general cumulative statements.
+  - id: "https://github.com/siddsrini/erdos-1160-sum-lean/tree/f333f523d493cc61393019abc6c068bf61324d08"
+    relationship: "other"
+    note: >-
+      Siddsrini gives a separate Lean package for the eventual weak
+      cumulative inequality in Formal Conjectures. This project proves
+      finite strict cumulative comparisons and gives conditional
+      reductions of the general cumulative statements.
+
+status:
+  scope: >-
+    Comparator selects 41 theorems. They include the comparison through
+    m = 15 and the strict cumulative comparisons for 7 ≤ m ≤ 15.
+    At every exponent the pointwise comparison holds, in particular,
+    for orders divisible by none of 12, 32, 56 and 80 and for orders
+    with at most five prime factors counted with multiplicity. Other
+    results include the restricted cumulative comparison from m = 35740,
+    doubling, strict dyadic monotonicity and Li and Qiao's refinement
+    of Higman's lower bound. Three selected implications have explicit
+    simple group hypotheses. The first assumes
+    two generators and a bound of fifteen types
+    per order for nonabelian simple groups of orders dividing n. It applies
+    when m ≥ 16 and either 4v₂(n) + 16 ≤ 3m or both m ≥ 27 and
+    4v₂(n) + 12 ≤ 3m. The last two give the pointwise and cumulative tails
+    assuming the same two bounds for all nonabelian simple groups. The
+    counts below refer to the proof development.
+    Challenge contains one proof placeholder for each of the 41
+    compared declarations. Solution also proves
+    erdos_1160_of_written_proof, which derives the unrestricted weak
+    pointwise inequality from PointwiseSixteenToEighteen,
+    PointwiseNineteenToThirtyTwo, MiddleBounds and OddPartBounds 331.
+    The first two assume the weak comparison for the remaining orders
+    at exponents 16–18 and 19–32. The last two require counting bounds
+    at exponents 33–330 and from 331 onward.
+    For 16 ≤ m ≤ 330 the inputs concern only orders strictly between
+    consecutive powers of two with at least six prime factors counted with
+    multiplicity and divisible by at least one of 12, 32, 56 and 80.
+    SmallCofactorTransfer removes orders admitting prime transfer with
+    a cofactor below 8192 from these inputs. Write n = 2^a q with q odd.
+    If 4a + 16 ≤ 3m or (m ≥ 27 and 4a + 12 ≤ 3m), the Sylow tests must also leave some divisor as
+    a possible nonabelian simple order other than 60.
+    Lean does not prove the unrestricted inequality without these
+    hypotheses. The eventual weak cumulative comparison and the strict
+    cumulative comparison for every m ≥ 7 are separate targets. Lean
+    gives conditional reductions for both.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["gpt-6.2-sol"]
+      framework: "Codex"
+      tool_setup: "Python 3.10 or later and C++17 for the written computations, with C++20 for two profile generators and GMP C++ bindings via pkg-config for the odd-part-three check at exponents 38 through 41. Lean 4.35.0, Mathlib, Lake, Comparator, and LaTeX."
+      prompting_notes: "GPT-6.2 Sol contributed to the written proof and its computations."
+    - method: "agent"
+      models: ["qwen4-max"]
+      framework: "OpenCode"
+      tool_setup: "Written proof. The formalization uses Lean 4.35.0."
+      prompting_notes: "Qwen4 Max contributed to the written proof."
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code"
+      tool_setup: "Written proof. The formalization uses Lean 4.35.0."
+      prompting_notes: "Claude Opus 5.5 contributed to the written proof."
+    - method: "agent"
+      models: ["gpt-6.2-sol"]
+      framework: "Codex"
+      tool_setup: "Lean 4.35.0, Mathlib, Lake, and Comparator."
+      prompting_notes: "GPT-6.2 Sol contributed to the Lean development."
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code"
+      tool_setup: "Lean 4.35.0, Mathlib, Lake, and Comparator."
+      prompting_notes: "Claude Opus 5.5 contributed to the Lean reduction and table checks."
+    - method: "agent"
+      models: ["gpt-6.2-sol"]
+      framework: "Codex"
+      tool_setup: "LaTeX for the companion paper. The formalization uses Lean 4.35.0."
+      prompting_notes: "GPT-6.2 Sol contributed to the companion paper."
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code"
+      tool_setup: "LaTeX for the companion paper. The formalization uses Lean 4.35.0."
+      prompting_notes: "Claude Opus 5.5 contributed to the companion paper."
+  notes: >-
+    Upstream credits AI agents for nearly all of the vendored OddOrder
+    code. Their models were not recorded in the upstream README.
+    Klatzco and Kirov credit AI agents for the Burnside formalization.
+    The upstream record of the adapted Left to Solve proof credits
+    GPT-6.2 Astra.
+
+fidelity:
+  divergences: >-
+    The definition of g agrees with the pinned Formal Conjectures source.
+    The project treats erdos_1160 and erdos_1160.variants.sum as targets
+    of conditional reductions. Neither is a compared theorem.
+    The count g takes the cardinality of the isomorphism classes of
+    FiniteGrp objects of order n. At each n the set is finite, and at n = 0
+    it is empty. The target includes the equality case n = 2^m. The
+    eventual sum variant takes the weak inequality over the half-open
+    interval 1 ≤ n < 2^m. The project also states the strict cumulative
+    comparison from m = 7. The written pointwise result is strict for
+    m ≥ 2 and 1 ≤ n < 2^m. The conditional Lean theorem concludes the weak
+    inequality of the original target under four project-specific
+    hypotheses. It is outside the Comparator selection.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Challenge.lean contains 41 intentional uses of sorry, one for each
+    compared theorem. The axiom guards in scripts/StatementCheck.lean
+    cover all 41 selected theorems and the four-input pointwise theorem.
+    A clean Lean build, the axiom check for this source tree and
+    independent kernel verification are pending.
+    No independent review of the formalization has been recorded.
+
+alignment:
+  namespace: "Erdos1160"
+  statements:
+    - source: "Monotonicity under doubling the order, strict for positive even orders"
+      lean: "Erdos1160.erdos_1160_two_mul"
+      module: "Solution"
+      status: "proved"
+    - source: "Strict dyadic comparison g(2^r) < g(2^s) for r < s and s ≥ 2"
+      lean: "Erdos1160.erdos_1160_two_pow_lt"
+      module: "Solution"
+      status: "proved"
+    - source: "Higman's lower bound from exponent seven, in the form of Li and Qiao, Proposition 14.5"
+      lean: "Erdos1160.erdos_1160_higman"
+      module: "Solution"
+      status: "proved"
+    - source: "Erdős Problem 1160 for m ≤ 2"
+      lean: "Erdos1160.erdos_1160_of_le_two"
+      module: "Solution"
+      status: "proved"
+    - source: "Erdős Problem 1160 for m ≤ 4"
+      lean: "Erdos1160.erdos_1160_of_le_four"
+      module: "Solution"
+      status: "proved"
+    - source: "Erdős Problem 1160 for m ≤ 5"
+      lean: "Erdos1160.erdos_1160_of_le_five"
+      module: "Solution"
+      status: "proved"
+    - source: "Erdős Problem 1160 for m ≤ 6"
+      lean: "Erdos1160.erdos_1160_of_le_six"
+      module: "Solution"
+      status: "proved"
+    - source: "Erdős Problem 1160 for m ≤ 7"
+      lean: "Erdos1160.erdos_1160_of_le_seven"
+      module: "Solution"
+      status: "proved"
+    - source: "Erdős Problem 1160 for m ≤ 8"
+      lean: "Erdos1160.erdos_1160_of_le_eight"
+      module: "Solution"
+      status: "proved"
+    - source: "Erdős Problem 1160 for m ≤ 9"
+      lean: "Erdos1160.erdos_1160_of_le_nine"
+      module: "Solution"
+      status: "proved"
+    - source: "Erdős Problem 1160 for m ≤ 11"
+      lean: "Erdos1160.erdos_1160_of_le_eleven"
+      module: "Solution"
+      status: "proved"
+    - source: "Erdős Problem 1160 for m ≤ 12"
+      lean: "Erdos1160.erdos_1160_of_le_twelve"
+      module: "Solution"
+      status: "proved"
+    - source: "Erdős Problem 1160 for m ≤ 13"
+      lean: "Erdos1160.erdos_1160_of_le_thirteen"
+      module: "Solution"
+      status: "proved"
+    - source: "Erdős Problem 1160 for m ≤ 14"
+      lean: "Erdos1160.erdos_1160_of_le_fourteen"
+      module: "Solution"
+      status: "proved"
+    - source: "Erdős Problem 1160 for orders divisible by neither eight nor twelve"
+      lean: "Erdos1160.erdos_1160_of_not_eight_or_twelve_dvd"
+      module: "Solution"
+      status: "proved"
+    - source: "Erdős Problem 1160 for orders with at most five prime factors counted with multiplicity"
+      lean: "Erdos1160.erdos_1160_of_primeFactorsList_length_le_five"
+      module: "Solution"
+      status: "proved"
+    - source: "Erdős Problem 1160 for orders 2^a p with p prime and p > 2^a"
+      lean: "Erdos1160.erdos_1160_two_pow_mul_prime"
+      module: "Solution"
+      status: "proved"
+    - source: "Strict comparison for every positive order below 2^15"
+      lean: "Erdos1160.erdos_1160_fifteen_strict"
+      module: "Solution"
+      status: "proved"
+    - source: "Strict comparison for nonsimple groups below 2^15"
+      lean: "Erdos1160.erdos_1160_nonsimple_fifteen"
+      module: "Solution"
+      status: "proved"
+    - source: "Erdős Problem 1160 for m ≤ 15"
+      lean: "Erdos1160.erdos_1160_of_le_fifteen"
+      module: "Solution"
+      status: "proved"
+    - source: "Erdős Problem 1160 when none of 12, 32, 56 and 80 divides n"
+      lean: "Erdos1160.erdos_1160_of_not_dvd"
+      module: "Solution"
+      status: "proved"
+    - source: "Solvable group comparison for m ≤ 15, m ≥ 35740, 4a + 16 ≤ 3m, or m ≥ 27 and 4a + 12 ≤ 3m, where a = v₂(n)"
+      lean: "Erdos1160.erdos_1160_solvable"
+      module: "Solution"
+      status: "proved"
+    - source: "At most two distinct prime divisors and either m ≤ 15, m ≥ 35740, 4a + 16 ≤ 3m, or m ≥ 27 and 4a + 12 ≤ 3m, where a = v₂(n)"
+      lean: "Erdos1160.erdos_1160_of_two_prime_divisors"
+      module: "Solution"
+      status: "proved"
+    - source: "Strict comparison below 2^m for m ≥ 35740 and odd part q with 7q ≤ m⌊log₂ m⌋"
+      lean: "Erdos1160.erdos_1160_of_bounded_odd_part"
+      module: "Solution"
+      status: "proved"
+    - source: "Strict sum bound from m = 35740 for solvable groups and all groups with 7q ≤ m⌊log₂ m⌋"
+      lean: "Erdos1160.cumulative_solvable_and_bounded_odd_part"
+      module: "Solution"
+      status: "proved"
+    - source: "Pointwise comparison for 2^a q with q odd and coprime to 2^i − 1 for 1 ≤ i ≤ a, in the solvable comparison ranges or when a + 12 ≤ m and 6a + 22 ≤ 5m"
+      lean: "Erdos1160.erdos_1160_of_coprime"
+      module: "Solution"
+      status: "proved"
+    - source: "Comparison for groups with an odd normal subgroup of index at most 1024"
+      lean: "Erdos1160.erdos_1160_odd_normal_subgroup"
+      module: "Solution"
+      status: "proved"
+    - source: "Erdős Problem 1160 for p^a b with p an odd prime, b at most 1024 and a forced unique Sylow subgroup"
+      lean: "Erdos1160.erdos_1160_of_unique_odd_sylow"
+      module: "Solution"
+      status: "proved"
+    - source: "Erdős Problem 1160 for p^a b with p an odd prime greater than b and 1 ≤ b ≤ 1024"
+      lean: "Erdos1160.erdos_1160_of_odd_prime_power"
+      module: "Solution"
+      status: "proved"
+    - source: "Pointwise comparison for m ≥ 16 and 4v₂(n) + 12 ≤ 3m (4v₂(n) + 16 ≤ 3m if m < 27), assuming two generators and at most 15 nonabelian simple types per order dividing n"
+      lean: "Erdos1160.erdos_1160_of_simple_census"
+      module: "Solution"
+      status: "proved"
+    - source: "Pointwise comparison from m = 35740 assuming two generators and at most 15 types per order for nonabelian simple groups"
+      lean: "Erdos1160.erdos_1160_tail_of_simple_census"
+      module: "Solution"
+      status: "proved"
+    - source: "Strict cumulative comparison from m = 35740 assuming two generators and at most 15 types per order for nonabelian simple groups"
+      lean: "Erdos1160.cumulative_tail_of_simple_census"
+      module: "Solution"
+      status: "proved"
+    - source: "Blackburn, Neumann and Venkataraman, Question 22.18, strict comparison at m = 7"
+      lean: "Erdos1160.cumulative_seven"
+      module: "Solution"
+      status: "proved"
+    - source: "Blackburn, Neumann and Venkataraman, Question 22.18, strict comparison at m = 8"
+      lean: "Erdos1160.cumulative_eight"
+      module: "Solution"
+      status: "proved"
+    - source: "Blackburn, Neumann and Venkataraman, Question 22.18, strict comparison at m = 9"
+      lean: "Erdos1160.cumulative_nine_lt"
+      module: "Solution"
+      status: "proved"
+    - source: "Blackburn, Neumann and Venkataraman, Question 22.18, strict comparison at m = 10"
+      lean: "Erdos1160.cumulative_ten_lt"
+      module: "Solution"
+      status: "proved"
+    - source: "Blackburn, Neumann and Venkataraman, Question 22.18, strict comparison at m = 11"
+      lean: "Erdos1160.cumulative_eleven_lt"
+      module: "Solution"
+      status: "proved"
+    - source: "Blackburn, Neumann and Venkataraman, Question 22.18, strict comparison at m = 12"
+      lean: "Erdos1160.cumulative_twelve_lt"
+      module: "Solution"
+      status: "proved"
+    - source: "Blackburn, Neumann and Venkataraman, Question 22.18, strict comparison at m = 13"
+      lean: "Erdos1160.cumulative_thirteen_lt"
+      module: "Solution"
+      status: "proved"
+    - source: "Blackburn, Neumann and Venkataraman, Question 22.18, strict comparison at m = 14"
+      lean: "Erdos1160.cumulative_fourteen_lt"
+      module: "Solution"
+      status: "proved"
+    - source: "Blackburn, Neumann and Venkataraman, Question 22.18, strict comparison at m = 15"
+      lean: "Erdos1160.cumulative_fifteen_lt"
+      module: "Solution"
+      status: "proved"
+
+acknowledgements: "Mathlib, the Formal Conjectures authors, the OddOrder contributors, Max Horn's group-count table, and the authors of the cited mathematical sources."

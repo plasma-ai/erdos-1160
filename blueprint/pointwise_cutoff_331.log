@@ -1,0 +1,65 @@
+Checked 88 intervals and 70400 map tests for all n >= 265.
+  [ok] Strictly nonsaturated kernels at low rank
+Checked 7 high-rank intervals and 5677 profiles for all n >= 265.
+  [ok] Strictly nonsaturated kernels at high rank
+Margin divided by n beyond the requested n-bit gap: 4019957443633/1142640000
+Margin divided by n beyond the requested n-bit gap: 3430793/152352
+Margin divided by n beyond the requested n-bit gap: 1038052133/219996288
+Margin divided by n beyond the requested n-bit gap: 8804191703/380880000
+Margin divided by n beyond the requested n-bit gap: 11698653353/380880000
+  [ok] Positive-depth intermediate S3 comparison
+Margin divided by n beyond the requested n-bit gap: 213869/1320000
+Margin divided by n beyond the requested n-bit gap: 763379/60000
+Margin divided by n beyond the requested n-bit gap: 1521977/60000
+  [ok] Class-two intermediate S3 comparison
+Least finite gap after summation is 673/8 bits from m=99.
+  [ok] Separate solvable estimate for odd parts nine and fifteen
+Verified 455 rank cells and the cofactor-fifteen cutoff m >= 132.
+  [ok] Separate nonsolvable estimate for odd part fifteen
+Initial rank margins at b=105 23967420400459/8156736000 9798500914771/203918400000
+Initial rank margins at b=104 2455518105779/906304000 3802589438863/294548800000
+Exact fixed odd-part comparisons passed.
+Small-order exponent gap on 328..350 402571/54
+8 endpoint margins across the ranks 41003/18 937084/225
+104 endpoint margins across the ranks 13380395/18 119676604/225
+5 small quotient margins across the ranks 552595/144 34612651/3600
+6 small quotient margins across the ranks 827893/48 18660409/900
+7 small quotient margins across the ranks 4043747/144 104771521/3600
+Exact comparisons passed
+All cofactor-three groups below g(2^m)/8 for m >= 320. Low-order gap 1268143/27 bits.
+  [ok] Positive difference of cubic coefficients
+  [ok] Monotone normalized small-kernel difference
+  [ok] Small-kernel cutoff
+  [ok] Large-kernel cutoff
+  [ok] High-rank cutoff
+  [ok] Saturated low-rank weighted exponent
+  [ok] Abelian low-rank weighted exponent
+  [ok] Normal Sylow fixed-kernel weight
+  [ok] Exact smallest nonnormal shift
+  [ok] Increasing Higman comparison allowance
+  [ok] Nonnormal Sylow fixed-kernel weight
+  [ok] Monotone nonnormal weight allowance
+  [ok] Geometric sum over low-rank weights
+  [ok] Central extension dimension
+  [ok] Normal Sylow relative gain
+  [ok] Nonnormal Sylow relative gain
+  [ok] Geometric ratio for successive high ranks
+  [ok] Geometric sum over high-rank weights
+  [ok] Sum of the three fractions
+Odd parts 9 and 15: 20572 absolute cells, minimum gap 1931/4 bits at (95, 56).
+  [ok] Saturated low-rank tail intervals
+Checked the consecutive range 265 through 528.
+Checked the consecutive range 108 through 264.
+Checked intermediate ranks at every exponent 95 through 528.
+Checked the remaining higher ranks at every exponent 265 through 528.
+  [ok] Finite low-rank and intermediate S3 profiles
+  [ok] All families apply from exponent 331
+  [ok] Odd part three
+  [ok] Prime odd parts five through thirteen
+  [ok] Solvable groups of odd part nine or fifteen
+  [ok] Nonsolvable groups of odd part fifteen
+  [ok] Odd parts at least seventeen
+  [ok] Joint bound for odd parts nine and fifteen
+  [ok] Four-family bound in the paper
+  [ok] Sum of the five bounds in Lean
+ALL CHECKS PASS (36 checks)

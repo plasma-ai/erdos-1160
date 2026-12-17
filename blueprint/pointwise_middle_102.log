@@ -1,0 +1,87 @@
+95 0 218 0 0 0 0 0 0
+100 0 192 0 0 0 0 0 0
+110 0 153 0 0 0 0 0 0
+120 0 135 0 0 0 0 0 0
+130 0 116 0 0 0 0 0 0
+140 0 95 0 0 0 0 0 0
+150 0 81 0 0 0 0 0 0
+160 0 82 0 0 0 0 0 0
+170 0 73 0 0 0 0 0 0
+180 0 64 0 0 0 0 0 0
+190 0 57 0 0 0 0 0 0
+200 0 60 0 0 0 0 0 0
+210 0 52 0 0 0 0 0 0
+220 0 49 0 0 0 0 0 0
+230 0 43 0 0 0 0 0 0
+240 0 47 0 0 0 0 0 0
+250 0 43 0 0 0 0 0 0
+260 0 39 0 0 0 0 0 0
+264 0 42 0 0 0 0 0 0
+100 0 58 0 0 0 0 0 0
+110 0 4 0 0 0 0 0 0
+120 0 0 0 0 0 0 0 0
+130 0 0 0 0 0 0 0 0
+140 0 0 0 0 0 0 0 0
+150 0 0 0 0 0 0 0 0
+160 0 0 0 0 0 0 0 0
+170 0 0 0 0 0 0 0 0
+180 0 0 0 0 0 0 0 0
+190 0 0 0 0 0 0 0 0
+200 0 0 0 0 0 0 0 0
+210 0 0 0 0 0 0 0 0
+220 0 0 0 0 0 0 0 0
+230 0 0 0 0 0 0 0 0
+240 0 0 0 0 0 0 0 0
+250 0 0 0 0 0 0 0 0
+260 0 0 0 0 0 0 0 0
+Checked the consecutive range 95 through 264.
+Checked the remaining saturated rank band for every exponent 95 through 528.
+Checked intermediate ranks at every exponent 95 through 528.
+Checked the remaining higher ranks at every exponent 265 through 528.
+  [ok] Upper bound on individual small-kernel contributions
+  [ok] Number of small-kernel terms
+  [ok] Small-kernel Higman gap at m=98
+  [ok] Small-kernel cumulative fraction
+  [ok] Exact quarter-bit bounds for small kernels
+  [ok] Finite high-rank strictly nonsaturated profiles
+  [ok] Requisite rank in the normal relative comparison
+  [ok] Normal relative action fraction
+  [ok] Normal relative cyclic fraction
+  [ok] Normal relative elementary fraction
+  [ok] Normal and neither-normal abelian contributions
+  [ok] Cumulative cofactor-three fraction
+ALL CHECKS PASS (12 checks)
+5 or 7 normal: first sufficient m 68
+5 or 7 neither normal with j=1: first sufficient m 89
+5 neither normal with j=2: first sufficient m 92
+11 or 13 normal: first sufficient m 53
+11 or 13 neither normal with j=1: first sufficient m 72
+13 neither normal with j=2: first sufficient m 74
+Least finite gap after summation is 673/8 bits from m=99.
+High shell b≥5: last failure 109
+High shell b≥6: last failure 91
+High shell b≥7: last failure 75
+High shell b≥8: last failure 60
+High shell b≥9: last failure 51
+High shell b≥10: last failure 48
+High shell b≥11: last failure 45
+High shell b≥12: last failure 25
+High shell b≥13: last failure 25
+High shell b≥14: last failure 25
+Solvable odd parts 17 through 31 are below g(2^m)/16 from m=101 through 331.
+Least exponent gap after summation 6887/216
+Least exponent gap after shell multiplicities 604871/11760
+Last failed comparison exponent 101
+Exact nonsolvable shell comparisons passed
+Finite m=86..331: gap 144997/27 at m=86
+The cumulative odd-part 21 count is below g(2^m)/256.
+  [ok] Exact finite upper exponents for all 318 kernel sizes
+  [ok] Solvable groups of odd part three
+  [ok] Solvable groups of odd parts from five through fifteen
+  [ok] Solvable odd parts at least thirty-three
+  [ok] Solvable odd parts seventeen through thirty-one
+  [ok] Nonsolvable odd parts greater than 32 and odd part fifteen
+  [ok] Nonsolvable odd part twenty one
+  [ok] All finite estimates apply from exponent 102
+  [ok] Combined mixed-even fraction
+ALL CHECKS PASS (9 checks)

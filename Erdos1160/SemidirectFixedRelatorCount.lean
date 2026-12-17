@@ -1,0 +1,108 @@
+module
+
+public import Erdos1160.GroupExtensionKernelCount
+public import Erdos1160.SemidirectFixedRelators
+
+/-!
+# Counting fixed corrections for complement relators
+
+A generating family controls the automorphism data. A triangular tuple in
+the complement controls the number of power and commutator defects.
+-/
+
+@[expose] public section
+
+open SemidirectProduct
+
+namespace Erdos1160
+
+open PrimePresentation
+
+/-- A class restriction and a finite set of allowed lift actions bound extensions
+by one kernel coordinate per triangular relator. -/
+theorem gWith_semidirect_le_of_fixed_relator_cover
+    {N H B I : Type} [Group N] [Finite N] [Group H] [Finite H] [Group B] [Finite B] [Finite I]
+    (φ : B →* MulAut H) (z : I → B) (hz : Subgroup.closure (Set.range z) = ⊤)
+    {u C F : ℕ} (hB : Nat.card B = 2 ^ u)
+    (R : FiniteGrp.{0} → Prop) (A : (H →* MulAut N) × (I → MulAut N) → Prop)
+    (hFixed : ∀ a, A a → Nat.card {v : N // ∀ h : H, a.1 h v = v} ≤ F)
+    (hActions : Nat.card {a // A a} ≤ C)
+    (hcover : ∀ (E : FiniteGrp.{0}) (_S : GroupExtension N E (H ⋊[φ] B)), R E →
+      ∃ (S' : GroupExtension N E (H ⋊[φ] B)) (α : H →* E) (l : I → E),
+        (∀ h, S'.rightHom (α h) = inl h) ∧
+        (∀ i, S'.rightHom (l i) = inr (z i)) ∧
+        (∀ i h, l i * α h = α (φ (z i) h) * l i) ∧
+        A (S'.conjAct.comp α, fun i => S'.conjAct (l i))) :
+    gWith (fun E => R E ∧ Nonempty (GroupExtension N E (H ⋊[φ] B)))
+      (Nat.card N * Nat.card (H ⋊[φ] B)) ≤ C * F ^ (u + 1).choose 2 := by
+  classical
+  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let : Finite (MulAut N) :=
+    Finite.of_injective (fun a : MulAut N => (a : N → N)) DFunLike.coe_injective
+  let : Finite (H →* MulAut N) :=
+    Finite.of_injective (fun a : H →* MulAut N => (a : H → MulAut N)) DFunLike.coe_injective
+  obtain ⟨t⟩ := exists_triangularTuple hB
+  obtain ⟨c⟩ := exists_primeRelatorWords (by decide : 0 < 2) t
+  have hsurj := FreeGroup.lift_surjective_iff_closure_range_eq_top.mpr hz
+  let w (b : B) := if b = 1 then 1 else Function.surjInv hsurj b
+  have hw (b : B) : FreeGroup.lift z (w b) = b := by
+    by_cases h : b = 1 <;> simp [w, h, Function.surjInv_eq]
+  have hw1 : w 1 = 1 := by simp [w]
+  let Q := H ⋊[φ] B
+  let X := classesWith (fun E => R E ∧ Nonempty (GroupExtension N E Q)) (Nat.card N * Nat.card Q)
+  let Actions := {a // A a}
+  have hrep (x : X) : ∃ (E : FiniteGrp.{0}) (S : GroupExtension N E Q)
+      (α : H →* E) (l : I → E),
+      (∀ h, S.rightHom (α h) = inl h) ∧ (∀ i, S.rightHom (l i) = inr (z i)) ∧
+      (∀ i h, l i * α h = α (φ (z i) h) * l i) ∧
+      A (S.conjAct.comp α, fun i => S.conjAct (l i)) ∧
+      cls E = x.val := by
+    obtain ⟨E, ⟨_, hR, ⟨S⟩⟩, hE⟩ := x.property
+    obtain ⟨S', α, l, hα, hl, hc, hA⟩ := hcover E S hR
+    exact ⟨E, S', α, l, hα, hl, hc, hA, hE⟩
+  choose E S α l h using hrep
+  let D (x : X) := (S x).semidirectSectionOfGeneratorLifts (α x) (h x).1 z w hw hw1
+    (l x) (h x).2.1 (h x).2.2.1
+  let act (x : X) : Actions :=
+    ⟨((S x).conjAct.comp (α x), fun i => (S x).conjAct (l x i)), (h x).2.2.2.1⟩
+  let Fixed (a : Actions) := {v : N // ∀ h : H, a.val.1 h v = v}
+  let Y := Σ a : Actions, ExtensionRelatorCode (Fixed a) u
+  let encode (x : X) : Y := ⟨act x, fun j =>
+    (⟨((D x).complementRelatorCode c j).1, ((D x).complementRelatorCode_fixed c j).1⟩,
+     fun i => ⟨((D x).complementRelatorCode c j).2 i, ((D x).complementRelatorCode_fixed c j).2 i⟩)⟩
+  let forget (y : Y) : Actions × ExtensionRelatorCode N u :=
+    (y.1, fun j => ((y.2 j).1.val, fun i => ((y.2 j).2 i).val))
+  have hinj : Function.Injective encode := by
+    intro x y hxy
+    have hdata := congrArg forget hxy
+    have hA : (S x).conjAct.comp (D x).normalLift = (S y).conjAct.comp (D y).normalLift :=
+      congrArg (fun a : Actions × ExtensionRelatorCode N u => a.1.val.1) hdata
+    have hL (i : I) : (S x).conjAct (l x i) = (S y).conjAct (l y i) :=
+      congrArg (fun a : Actions × ExtensionRelatorCode N u => a.1.val.2 i) hdata
+    have hword : (S x).conjAct.comp (FreeGroup.lift (l x)) =
+        (S y).conjAct.comp (FreeGroup.lift (l y)) := by
+      apply FreeGroup.lift.symm.injective
+      funext i
+      simpa only [FreeGroup.lift_symm_apply, Function.comp_apply, MonoidHom.comp_apply,
+        FreeGroup.lift_apply_of]
+        using hL i
+    have he := (D x).nonempty_mulEquiv_of_complementRelatorCode hB c (D y) hA
+      (fun j => DFunLike.congr_fun hword (w (t.generator j))) (congrArg Prod.snd hdata)
+    exact Subtype.ext ((h x).2.2.2.2.symm.trans (((cls_eq_iff _ _).2 he).trans (h y).2.2.2.2))
+  let : Fintype Actions := Fintype.ofFinite _
+  calc
+    _ = Nat.card X := rfl
+    _ ≤ Nat.card Y := Nat.card_le_card_of_injective encode hinj
+    _ = ∑ a : Actions, Nat.card (ExtensionRelatorCode (Fixed a) u) := Nat.card_sigma
+    _ ≤ ∑ _ : Actions, F ^ (u + 1).choose 2 := Finset.sum_le_sum fun a _ => by
+      rw [card_extensionRelatorCode]
+      exact Nat.pow_le_pow_left (hFixed a.val a.property) _
+    _ ≤ C * F ^ (u + 1).choose 2 := by
+      rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ, Fintype.card_eq_nat_card]
+      exact Nat.mul_le_mul_right _ hActions
+
+end Erdos1160
+
+/-- info: 'Erdos1160.gWith_semidirect_le_of_fixed_relator_cover' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Erdos1160.gWith_semidirect_le_of_fixed_relator_cover

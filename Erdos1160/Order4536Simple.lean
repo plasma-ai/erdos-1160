@@ -1,0 +1,121 @@
+module
+
+public import Erdos1160.Order4536NormalizerMarks
+import all Erdos1160.Order2520MoverGeneration
+import Erdos1160.Order4032InvolutionMovers
+import Mathlib.GroupTheory.Perm.Cycle.PossibleTypes
+
+/-! # Counting the simple groups of order 4536 by a maximal subgroup and an involution -/
+
+@[expose] public section
+
+open Equiv Subgroup
+
+namespace Erdos1160.Order4536
+
+private abbrev Mark (v : Ambient) := MarkNormalizer v ⊕ Subgroup (ambientSylow v 2)
+
+private noncomputable def model (v : Ambient) : Mark v → Subgroup Ambient
+  | .inl a => (zpowers v ⊔ ambientSylow v 3) ⊔ zpowers (a : Ambient)
+  | .inr B => zpowers v ⊔ B.map (ambientSylow v 2).subtype
+
+private theorem mark_normalizer {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
+    (hG : Nat.card G = 4536) (hns : ¬ Group.IsSolvable G) (P : Sylow 7 G)
+    (v : Ambient) (hv : v.cycleType = Multiset.replicate 4 7) :
+    ∃ (F : G →* Ambient) (c : Mark v), Function.Injective F ∧ (normalizer (P : Set G)).map F = model v c := by
+  classical
+  let : Fact (Nat.Prime 2) := ⟨by decide⟩
+  let : Fact (Nat.Prime 3) := ⟨by decide⟩
+  let H := normalizer (P : Set G)
+  obtain ⟨hP, hH, _⟩ := seven_structure hG hns P
+  obtain ⟨f, hf, hp⟩ := normalized_action hG hns P v hv
+  rcases hH with hH | hH
+  · let U : Sylow 3 H := default
+    let V := U.toSubgroup.map H.subtype
+    have hVH : V ≤ H := Subgroup.map_subtype_le _
+    have hU : Nat.card V = 9 := (Subgroup.card_map_of_injective H.subtype_injective).trans
+      (sylow_card_index_of_card_eq_prime_pow_mul U (a := 2) (k := 14) hH (by decide)).1
+    obtain ⟨F, hF, hPF, hV⟩ := normalize_sylow_mark P.toSubgroup H le_rfl v f hf hp U
+    have hVF : V.map F = ambientSylow v 3 := eq_of_le_of_card_ge hV (by
+      rw [Subgroup.card_map_of_injective hF, hU]; exact (ambientSylow_bounds v hv).2)
+    obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' (G := H) 2 (by rw [hH]; decide)
+    have hac : Nat.card (zpowers (a : G)) = 2 := (Nat.card_zpowers _).trans ((Subgroup.orderOf_coe a).trans ha)
+    let J := (P.toSubgroup ⊔ V) ⊔ zpowers (a : G)
+    have hJ : J ≤ H := sup_le (sup_le P.le_normalizer hVH) (zpowers_le.mpr a.property)
+    have hd7 : 7 ∣ Nat.card J := hP ▸ card_dvd_of_le (show P.toSubgroup ≤ J from le_sup_left.trans le_sup_left)
+    have hd9 : 9 ∣ Nat.card J := hU ▸ card_dvd_of_le (show V ≤ J from le_sup_right.trans le_sup_left)
+    have hd2 : 2 ∣ Nat.card J := hac ▸ card_dvd_of_le (show zpowers (a : G) ≤ J from le_sup_right)
+    have hd63 : 63 ∣ Nat.card J := (by decide : Nat.Coprime 7 9).mul_dvd_of_dvd_of_dvd hd7 hd9
+    have hd126 : 126 ∣ Nat.card J := (by decide : Nat.Coprime 63 2).mul_dvd_of_dvd_of_dvd hd63 hd2
+    have he : J = H := eq_of_le_of_card_ge hJ (hH ▸ Nat.le_of_dvd Nat.card_pos hd126)
+    have hFM : H.map F ≤ MarkNormalizer v := by
+      change H.map F ≤ normalizer (zpowers v : Set Ambient)
+      rw [← hPF]; exact le_normalizer_map F
+    let b : MarkNormalizer v := ⟨F a, hFM ⟨a, a.property, rfl⟩⟩
+    refine ⟨F, .inl b, hF, ?_⟩
+    change H.map F = _
+    rw [← he]; change ((P.toSubgroup ⊔ V) ⊔ zpowers (a : G)).map F = _
+    rw [Subgroup.map_sup, Subgroup.map_sup, hPF, hVF, MonoidHom.map_zpowers]; rfl
+  · let U : Sylow 2 H := default
+    let V := U.toSubgroup.map H.subtype
+    have hVH : V ≤ H := Subgroup.map_subtype_le _
+    have hU : Nat.card V = 4 := (Subgroup.card_map_of_injective H.subtype_injective).trans
+      (sylow_card_index_of_card_eq_prime_pow_mul U (a := 2) (k := 7) hH (by decide)).1
+    obtain ⟨F, hF, hPF, hV⟩ := normalize_sylow_mark P.toSubgroup H le_rfl v f hf hp U
+    let J := P.toSubgroup ⊔ V
+    have hd7 : 7 ∣ Nat.card J := hP ▸ card_dvd_of_le (show P.toSubgroup ≤ J from le_sup_left)
+    have hd4 : 4 ∣ Nat.card J := hU ▸ card_dvd_of_le (show V ≤ J from le_sup_right)
+    have hd28 : 28 ∣ Nat.card J := (by decide : Nat.Coprime 7 4).mul_dvd_of_dvd_of_dvd hd7 hd4
+    have he : J = H := eq_of_le_of_card_ge (sup_le P.le_normalizer hVH) (hH ▸ Nat.le_of_dvd Nat.card_pos hd28)
+    let B := (V.map F).subgroupOf (ambientSylow v 2)
+    refine ⟨F, .inr B, hF, ?_⟩
+    change H.map F = zpowers v ⊔ B.map _
+    rw [← he]; change (P.toSubgroup ⊔ V).map F = _
+    rw [Subgroup.map_sup, hPF, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hV]
+
+private theorem mark_cover (G : FiniteGrp.{0}) [IsSimpleGroup G] (hG : Nat.card G = 4536)
+    (hns : ¬ Group.IsSolvable G) (v : Ambient) (hv : v.cycleType = Multiset.replicate 4 7) :
+    ∃ (c : Mark v) (t : Order4032.Involution), Nonempty (G ≃* ↥(model v c ⊔ zpowers t.val)) := by
+  let P : Sylow 7 G := default
+  let H := normalizer (P : Set G)
+  obtain ⟨_, _, hH⟩ := seven_structure hG hns P
+  change IsCoatom H at hH
+  obtain ⟨F, c, hF, hmodel⟩ := mark_normalizer hG hns P v hv
+  let : Fact (Nat.Prime 2) := ⟨by decide⟩
+  obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' (G := G) 2 (by rw [hG]; decide)
+  obtain ⟨u, hu, hout⟩ := Order2520.exists_involution_outside H hH.1 a ha
+  have hgen : H ⊔ zpowers u = ⊤ := hH.2 _ (lt_of_le_of_ne le_sup_left fun h => hout (by
+    rw [h]; exact (show zpowers u ≤ H ⊔ zpowers u from le_sup_right) (mem_zpowers u)))
+  let t : Order4032.Involution := ⟨F u, by rw [← map_pow, ← hu, pow_orderOf_eq_one, map_one]⟩
+  have hr : F.range = model v c ⊔ zpowers t.val := by
+    rw [← Subgroup.map_top, ← hgen, Subgroup.map_sup, hmodel, MonoidHom.map_zpowers]
+  exact ⟨c, t, ⟨(MonoidHom.ofInjective hF).trans (MulEquiv.subgroupCongr hr)⟩⟩
+
+end Erdos1160.Order4536
+
+namespace Erdos1160
+
+open Order4536 in
+theorem gWith_order4536_nonabelian_simple_le :
+    gWith (fun G => IsSimpleGroup G ∧ ¬ IsMulCommutative G) 4536 ≤ 7160910155660613253120 := by
+  classical
+  obtain ⟨v, hv⟩ := (Perm.exists_with_cycleType_iff (Fin 28) (m := Multiset.replicate 4 7)).mpr
+    (by decide +kernel)
+  let T := Mark v × Order4032.Involution
+  let f (x : T) := cls (FiniteGrp.of ↥(model v x.1 ⊔ zpowers x.2.val))
+  have hcov : classesWith (fun G => IsSimpleGroup G ∧ ¬ IsMulCommutative G) 4536 ⊆ Set.range f := by
+    rintro _ ⟨G, ⟨hG, hs, hn⟩, rfl⟩
+    let : IsSimpleGroup G := hs
+    have hns : ¬ Group.IsSolvable G := fun h => hn ⟨⟨(IsSimpleGroup.comm_iff_isSolvable (G := G)).mpr h⟩⟩
+    obtain ⟨c, t, he⟩ := mark_cover G hG hns v hv
+    exact ⟨⟨c, t⟩, ((cls_eq_iff G _).mpr he).symm⟩
+  have hm : Nat.card (MarkNormalizer v) ≤ 345744 := Nat.le_of_dvd (by decide) (normalizer_card_dvd v hv)
+  have hb : Nat.card (Subgroup (ambientSylow v 2)) ≤ 65536 :=
+    (card_subgroup_le_powerset _).trans ((Nat.pow_le_pow_right (by decide : 0 < 2) (ambientSylow_bounds v hv).1).trans_eq (by decide))
+  have ht : Nat.card T ≤ 7160910155660613253120 := by
+    rw [Nat.card_prod, show Nat.card (Mark v) = _ from Nat.card_sum]
+    exact Nat.mul_le_mul (Nat.add_le_add hm hb) Order4032.card_involution_le
+  exact (Set.ncard_le_ncard hcov (Set.finite_range _)).trans
+    ((Nat.card_le_card_of_surjective _ Set.rangeFactorization_surjective).trans ht)
+
+end Erdos1160

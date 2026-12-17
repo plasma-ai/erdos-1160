@@ -1,0 +1,216 @@
+# Strict nonsaturation at high rank for kernel exponents 43 through 99
+
+The [finite high-rank comparison](strict_high_finite.md) also holds for
+\(43\le n\le99\). The [program](strict_high_smaller.py) uses the same
+coarse screens and finer forms of its other bounds.
+
+## Higher defining commutators
+
+Keep \(w,u,v,t,\delta,e,s,M\) from the finite comparison. The graded
+Lie ring is generated additively by commutator words in \(L_1\), so all
+ordinary lower central layers have exponent at most \(2^{\delta+1}\).
+In particular \(r_i\ge s_i/(\delta+1)\). For each \(i\ge3\) there are
+\(r_i\) distinct defining commutators in the selected relation
+indices, by the Sims generator construction. Their entire arrays are
+fixed, since each is exactly its corresponding generator. The cost
+\(m_i\) per relation from the fine ordinary bound can be removed.
+Moreover
+\[
+\sum_{i\ge3}r_i m_i
+\ge \frac{\sum_{i\ge3}s_i m_i}{\delta+1}
+=\frac{t^2+\sum_{i\ge3}s_i^2}{2(\delta+1)}
+\ge\frac{\binom{t+1}{2}}{\delta+1}.
+\]
+The computation uses the ceiling of this saving, since the first sum is
+integer. [Li and Qiao, Section 2.1](https://arxiv.org/html/2610.14509v3#S2.SS1) · [Proposition 2.4](https://arxiv.org/html/2610.14509v3#S2.Thmtheorem4)
+
+## An outside basis adapted to the core centralizer
+
+Use the varying ordered bases of \(Z_0\) in Li and Qiao's Proposition
+13.1, with \(z=\dim Z_0\) and \(q=\dim(Z_0\cap K)\). Require the last
+\(q\) positions to be a basis of \(Z_0\cap K\). This restriction leaves
+the relative orders and all other recorded presentation data fixed.
+The number of restricted bases is
+\[
+|\operatorname{GL}(z-q,2)|\,|\operatorname{GL}(q,2)|\,2^{q(z-q)}.
+\]
+An array pair determines each basis vector modulo \(Z_0\cap K\) by
+the core commutator entries, as in the proof of Proposition 13.1.
+Consequently at most \( |\operatorname{GL}(q,2)|\,2^{q(z-q)}\) such
+bases give a specified array pair. There are at least
+\(\pi_\infty(2)2^{(z-q)^2}\) distinct array pairs per group with these
+data. The last \(q\) free generators have zero core-to-outside leading
+commutator residues. By Remark 6.4 the joint exponent decreases by
+\(sMq\), without a subspace choice cost since these positions are
+fixed in the ordered basis.
+
+The ordinary map estimate also saves
+\[
+-\Delta=\max\{0,(C_d-M)M-\tbinom{d-s}{2}b_2-A\}
+\]
+in the original joint array count by (86) and (87), where \(A\) is
+the fixed-data map exponent and \(b_2\) is the first breadth.
+Use the stronger of these two upper bounds before dividing by
+multiplicity. This adjusts the raw joint exponent by at most
+\(\min\{-sMq,\Delta\}-(z-q)^2+2\) for fixed \(z,q\).
+The maximum of the first two terms occurs at an endpoint or
+the integers adjacent to the kink \(-\Delta/(sM)\) or the vertex
+\(z-sM/2\). In maximizing over \(z\), use \(z=(d-s-\delta)_+\).
+Indeed, with the variable \(j=z-q\), the value at each old \(j\)
+is nonincreasing in \(z\), and the value at the new \(j=z+1\) is no
+greater than the old value at \(j=z\). Allow
+\(2\lceil\log_2(n+1)\rceil\) bits for the two dimensions.
+[Li and Qiao, Theorem 6.3 and Remark 6.4](https://arxiv.org/html/2610.14509v3#S6.Thmtheorem3) · [Proposition 13.1](https://arxiv.org/html/2610.14509v3#S13.Thmtheorem1)
+
+For fixed \(a=b_2\), the estimate for \(X\) improves to
+\[
+X\le s\min(C_a,su(B-a))+\left(su-\tbinom{d-s}{2}\right)B,\qquad
+2C_a=u^2-v^2-3t-a(a-1)-2(v-1)a.
+\]
+Here \(B\) is total breadth, with \(\max(a,\lceil t/s\rceil)\le B\le t\).
+For the quadratic bound on \(T_{\rm core}\), use \(s_3\ge a\). Then the
+higher-layer squares sum to at least \(t+a(a-1)\) and adjacent
+products sum to at least \(t+(v-1)a\). These two deductions give
+\(C_a\). The other bound comes directly from (82). Maximize this
+piecewise affine expression at the endpoints or the two integers
+around \(a+C_a/(su)\) for each feasible \(a\), then maximize over
+\(1\le a\le t\). At \(t=0\), \(a=B=X=0\).
+[Li and Qiao, equation (51)](https://arxiv.org/html/2610.14509v3#S4.E51) · [Equations (78), (80) and (82)](https://arxiv.org/html/2610.14509v3#S6.E78)
+
+The computation checks the resulting fine bound only for profiles where
+the original two bounds do not already suffice.
+
+
+## Exact depth transitions
+
+To further sharpen the joint bound, enumerate the possible layer sizes
+and breadths instead of maximizing their sums separately. After the
+initial step from \(v=s_2\), a state specifies the current layer
+size \(x=s_i\) and remaining depth \(R=m_{i+1}\). The next layer
+size is \(1\le y\le\min(R,sx)\), and the breadth \(b=b_i\) lies in
+\([\lceil y/s\rceil,\min(x,y)]\) by equations (48) and (51).
+
+If \(\delta\le1\), each \(L_i\) for \(i\ge2\) is elementary abelian.
+Indeed \(L_1\) has at most one non-elementary cyclic summand, with
+all other summands killed by two. Brackets between distinct cyclic
+summands are therefore killed by two. Alternation kills brackets
+within a cyclic summand. Since the layers are generated by iterated
+brackets, the assertion follows. In the elementary case each \(y\)
+supplies \(y\) fixed defining relations. In other cases use only one
+defining relation per nonempty layer. Denote this lower bound by \(a\).
+Put \(F_i=sx\) for \(i\ge3\), and use the selected count \(F\) for the
+transition from \(i=2\). The positive-excess count at source weight
+\(i\) is at most \((F_i-a)(R-y)\). The defining positions are fixed
+before the conditional outside-to-outside estimate in Proposition
+5.10 and are distinct from its outside-to-outside positions.
+
+The leading core bracket count at the same step is at most
+\[
+\min\{ s b(r_i+y-b+1),\ (s r_i-a)y\}.
+\]
+The first term is Proposition 4.2. For the second, use all the
+values against the \(s\) core generators on the \(r_i\) source
+generators, with the defining positions fixed and at most \(2^y\)
+choices elsewhere. Use \(r_2=M\) initially and \(r_i\le x\) afterward.
+The breadth deduction at this step is \(-\binom{d-s}{2}b\),
+arising in the first-layer bracket count when \(i=2\) and in the
+positive-excess count for \(i\ge3\).
+
+The coarse higher power count in the base exponent used
+\(\binom t2=\sum_{i\ge3}(s_i m_{i+1}+\binom{s_i}{2})\).
+Theorem 3.1 allows this to be decreased by \(\binom x2\) for each
+elementary layer of size \(x\). For the other layers the decrease
+is at least \(\binom x2-\lfloor(x-1)^2/4\rfloor\), since its
+same-layer power count costs at most
+\((r_i-1)(x-r_i)\le\lfloor(x-1)^2/4\rfloor\).
+The [recurrence for the depth steps](strict_high_smaller.py) maximizes
+these contributions. At the initial step it also includes the map
+\(\Delta\) and the coordinate multiplicity adjustment, which depend
+on the initial breadth. If \(\delta\le1\) and the first breadth is one,
+it uses the rank-one adjoint restriction below
+\(s_3\le2\). The upper bound is for each fixed recorded
+choice. The original fine metadata allowance covers their sum.
+[Li and Qiao, Proposition 4.2](https://arxiv.org/html/2610.14509v3#S4.Thmtheorem2) · [Proposition 5.10](https://arxiv.org/html/2610.14509v3#S5.Thmtheorem10) · [Theorem 3.1](https://arxiv.org/html/2610.14509v3#S3.Thmtheorem1)
+
+## Exact alternating form counts
+
+In the form-rank count of Lemma 2.7, the product factor for rank
+exactly \(2a\) is \(\pi_d(2)/(\pi_{d-2a}(2)\pi_a(4))\le3/2\).
+The rank exponents increase by at least one at each step. Thus
+the total form count through rank \(2a\) is at most
+\(2^{a(2d-2a-1)+2}\). Use \(2^{2d-2}\) for the count through rank two,
+which follows from \({d\brack2}_2+1\le 2^{2d-2}\).
+
+The program can use exact isotropy counts in place of the uniform
+fractions. For a form of rank \(2a\) and radical dimension \(D=d-2a\),
+an isotropic \(h\)-space with projected dimension \(j\) in the
+symplectic quotient has radical intersection of dimension \(h-j\).
+The exact count of such spaces is
+\[
+{D\brack h-j}_2\,
+2^{j(D-h+j)}
+\frac{\prod_{i=0}^{j-1}(2^{2a-i}-2^i)}
+     {\prod_{i=0}^{j-1}(2^j-2^i)}.
+\]
+The quotient counts ordered isotropic bases and divides by the basis
+count per space. The power of two counts lifts into the radical
+modulo the chosen intersection. The program sums over feasible \(j\).
+
+For each rank cutoff \(2a\), let \(k\) be the dimension of the span
+of forms through rank \(2a\) in the dual image and \(r\) the dimension
+of the rank-two span. Use the respective maxima of the exact isotropy
+counts for the \(2^r-1\) nonzero forms in the rank-two span,
+\(2^k-2^r\) other forms in the low-rank span, and \(2^M-2^k\) forms
+outside it. The first maximum is over all positive ranks, the
+second is over all ranks at least four, and the third is over ranks
+greater than \(2a\). The first two ranges allow higher ranks for
+linear combinations of lower-rank forms. The union must cover every
+\(h\)-space. For fixed \(k\),
+the least \(r\) passing this necessary test supplies a lower bound
+on the number of independent rank-two forms. Choose those, extend
+to \(k\) independent low-rank forms, then count extensions to an
+\(M\)-space by a Gaussian coefficient. For each counted \(M\)-space,
+the two blocks of the chosen tuple can be separately permuted, so
+divide by \(r!(k-r)!\). Charge for the sum over viable \(k\). Each
+cutoff gives one valid bound, and the program takes their minimum
+with the uniform estimate. [Li and Qiao, Lemma 2.7](https://arxiv.org/html/2610.14509v3#S2.Thmtheorem7) · [Isotropy counts, Lemmas 8.1 and 8.2](https://arxiv.org/html/2610.14509v3#S8.Thmtheorem1)
+
+## Exact summing over fine profiles
+
+Within each block of the Sims flag, order the chosen prior generator
+indices increasingly, which is allowed when choosing a basis of that
+flag increment. Then an increment \(i\) at position \(j\) gives at
+most \(\binom{j-1}{i}\) choices for the corresponding block of the
+auxiliary function. The multiplicity arguments preserve these choices.
+
+Sum the fine bounds over \((d,h,M,\delta,e)\) directly. For each
+profile, remove the common charge \(5\lceil\log_2(n+1)\rceil\), round
+the exponent up to the next integer and sum powers of two after
+subtracting the common threshold. The code uses \(2^{-20n-100}\)
+as its unit, rounding smaller summands up to one unit. The sum
+of the resulting integers is at most \(2^{20n+101}\) throughout
+the stated range. The fine part therefore costs at most twice the
+common threshold. The elementary and coarse presentation parts
+cost at most one common threshold each. Together the three costs
+are at most \(2^{J(n+3)-n}\).
+
+## Rank-one adjoints
+
+If the first breadth is one, restrict the first depth step to
+\(s_3\le2\). The elementary maps \(\operatorname{ad}(u):L_2\to L_3\)
+for \(u\) in the image of the core have rank at most one. A linear
+space of maps of rank at most one shares an image line or a kernel
+hyperplane. To see this, the sum of two nonzero rank-one maps with
+distinct images and distinct kernel hyperplanes would have rank
+two. If two have a common image and distinct kernels, all others
+must share that image. In the remaining case, all nonzero maps
+share a kernel. In the common-image case the generated layer has
+dimension at most one. In the common-kernel case write
+\([w,u]=\lambda(w)\phi(u)\) for a fixed nonzero linear functional
+\(\lambda\) on \(L_2\) and a linear map \(\phi\) on the core image.
+The bracket of core elements generates \(L_2\), so choose \(x,y\)
+in the core image with \(\lambda([x,y])=1\). The Jacobi identity
+forces \(\phi(z)\) into the span of \(\phi(x),\phi(y)\) for every
+core element \(z\). The core action generates \(L_3\), giving
+\(s_3\le2\). This deduction uses the graded brackets on the
+ordinary lower central layers. [Breadth definition, Li and Qiao, equation (48)](https://arxiv.org/html/2610.14509v3#S4.E48)

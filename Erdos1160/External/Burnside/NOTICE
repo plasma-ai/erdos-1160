@@ -1,0 +1,16 @@
+Selected external Lean proofs
+
+Burnside port:
+  Ian Klatzco and Rado Kirov, odd-order-lean.
+  https://github.com/ianklatzco/odd-order-lean
+  Source revision: 22f7b889b7919c0487057b928079b79baf4f2e00
+  Selected public benchmark modules: ClassFunction, ClassSum, CharacterArith,
+  SchurZassenhaus, Burnside.
+  Copyright notices in each source are preserved.
+  License: Apache License 2.0; see LICENSE-APACHE-2.0.txt.
+  Changes: local import paths and compatibility repairs for pinned Lean 4.30.
+
+This copy contains ClassFunction, ClassSum, CharacterArith, and Burnside.
+The copy of LICENSE-APACHE-2.0.txt is named LICENSE in this directory.
+The Lean 4.35 and Mathlib compatibility changes are noted in the source files.
+Whitespace in ClassFunction.lean follows this repository's conventions.

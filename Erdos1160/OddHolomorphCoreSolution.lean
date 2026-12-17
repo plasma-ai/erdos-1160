@@ -1,0 +1,63 @@
+module
+
+public import Erdos1160.OddHolomorphCoreTail
+public import Erdos1160.VariableOddPartSolution
+import Erdos1160.HigmanThirdLayerRankOneUnion
+import Mathlib.Tactic.Ring
+
+/-! # The actual nonsolvable remainder after the odd holomorph census -/
+
+@[expose] public section
+
+open Filter Finset
+
+namespace Erdos1160
+
+open Classical in
+/-- The remaining nonsolvable classes avoid the paid order, quotient exponent and odd holomorph families. -/
+def MovingNonsolvableOutsideOddHolomorphsAt (b : ℕ → ℕ) (a : ℕ → ℕ) (Q K m : ℕ) : Prop :=
+  8 * (K + 1) * (∑ n ∈ (eventualRemainderAfterSolvableOrders m).filter (fun n => b m < oddPart n ∧ ¬ VariableOddOrder m n),
+    gWith (fun G => (unboundedNonsolvableSixFactorClass a Q m n G ∧ ¬ AffordableActualBinaryProfile m n G) ∧ ¬ OddHolomorphCoreClass m n G) n) ≤ K * g (2 ^ m)
+
+open Classical in
+/-- Beyond one diverging cutoff the strict eventual comparison follows from the classes outside the odd holomorph family. -/
+theorem exists_odd_part_cutoff_after_odd_holomorphs :
+    ∃ b : ℕ → ℕ, Tendsto b atTop atTop ∧ ∀ (a : ℕ → ℕ → ℕ) (Q K : ℕ),
+      (∀ᶠ m : ℕ in atTop, MovingNonsolvableOutsideOddHolomorphsAt b (a m) Q K m) →
+        ∀ᶠ m : ℕ in atTop, ∑ n ∈ Ico 1 (2 ^ m), g n < g (2 ^ m) := by
+  classical
+  obtain ⟨b, hb, hs⟩ := exists_odd_part_cutoff_after_variable_orders
+  refine ⟨b, hb, ?_⟩
+  intro a Q K hother
+  let k := 8 * (K + 1)
+  apply hs a Q (2 * K + 1)
+  filter_upwards [hother, eventually_mul_sum_odd_holomorph_core_le powerUpperBound_effective (2 * k)] with m hm ht
+  let S := (eventualRemainderAfterSolvableOrders m).filter (fun n => b m < oddPart n ∧ ¬ VariableOddOrder m n)
+  let P (n : ℕ) (G : FiniteGrp.{0}) := unboundedNonsolvableSixFactorClass (a m) Q m n G ∧ ¬ AffordableActualBinaryProfile m n G
+  let F := OddHolomorphCoreClass m
+  let R (n : ℕ) (G : FiniteGrp.{0}) := P n G ∧ ¬ F n G
+  have hrow (n : ℕ) : gWith (P n) n ≤ gWith (R n) n + gWith (F n) n := by
+    let A : Fin 2 → FiniteGrp.{0} → Prop := ![R n, F n]
+    have h := Higman.gWith_le_sum_of_order_cover A (n := n) (P := P n) (by
+      intro G _ hp
+      by_cases hf : F n G
+      · exact ⟨1, hf⟩
+      · exact ⟨0, hp, hf⟩)
+    simpa [A, Fin.sum_univ_two] using h
+  have hsum := sum_le_sum (s := S) (fun n _ => hrow n)
+  rw [sum_add_distrib] at hsum
+  have hsub : S ⊆ Ico 1 (2 ^ m) := (filter_subset _ _).trans (filter_subset _ _)
+  have hc := (Nat.mul_le_mul_left (2 * k) (sum_le_sum_of_subset hsub (f := fun n => gWith (F n) n))).trans ht
+  change k * (∑ n ∈ S, gWith (R n) n) ≤ K * g (2 ^ m) at hm
+  change 8 * (2 * K + 1 + 1) * (∑ n ∈ S, gWith (P n) n) ≤ (2 * K + 1) * g (2 ^ m)
+  rw [show 8 * (2 * K + 1 + 1) = 2 * k by dsimp [k]; ring]
+  apply (Nat.mul_le_mul_left _ hsum).trans
+  rw [Nat.mul_add]
+  exact (Nat.add_le_add (show 2 * k * (∑ n ∈ S, gWith (R n) n) ≤ 2 * (K * g (2 ^ m)) by
+    rw [Nat.mul_assoc]; exact Nat.mul_le_mul_left _ hm) hc).trans_eq (by ring)
+
+end Erdos1160
+
+/-- info: 'Erdos1160.exists_odd_part_cutoff_after_odd_holomorphs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Erdos1160.exists_odd_part_cutoff_after_odd_holomorphs

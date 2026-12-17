@@ -1,0 +1,281 @@
+module
+
+public import Erdos1160.Order1152NormalNineRanked
+import Erdos1160.Order1152NormalThree
+import Erdos1160.Order1152NormalTwo
+import all Erdos1160.Order1152MixedCoreCounts
+public import Erdos1160.Order2304FaithfulNineCount
+public import Erdos1160.Order1152SemidirectCoreCount
+import Erdos1160.SolvableOddCoreGenerators
+import Erdos1160.Order1536Count
+import Erdos1160.OrderOneHundredTwentyEightCount
+import Erdos1160.OrderOneHundredTwentyEightRankFiveSharedSpectral
+import Erdos1160.OrderOneHundredFortyFourSharp
+import Erdos1160.OrderNinetySixNormalThree
+import Erdos1160.OrderOneHundredTwentyEightVerifiedCertificates
+import Erdos1160.OrderOneHundredTwentyEightHighRank
+import Erdos1160.OrderSeventyTwo
+import Erdos1160.Order36CoreFreeCount
+import Erdos1160.OrderThirtySix
+import Erdos1160.OrderTwicePrimeSquare
+import Erdos1160.OrderSixtyFourCount
+import Erdos1160.OrderSixtyFourHighRank
+import Erdos1160.OrderSixtyFourRankFiveCount
+import Erdos1160.HigmanThirdLayerRankOneUnion
+import all Erdos1160.Order1152SylowCore
+import all Erdos1160.Order1152CoreQuotientCount
+import all Erdos1160.Order768NormalSylowBudget
+import all Erdos1160.Order3584Count
+
+/-!
+# Counting groups of order 1152
+
+The Sylow two core leaves a quotient of order 18, 36, 72 or 144.
+In each quotient the binary complement needs at most two generators.
+-/
+
+public section
+
+open CategoryTheory Finset Subgroup
+
+namespace Erdos1160
+
+private def CoreFreeSolvable (Q : FiniteGrp.{0}) : Prop :=
+  Group.IsSolvable Q ∧ ∀ K : Subgroup Q, K.Normal → IsPGroup 2 K → K = ⊥
+
+private def CoreQuotientExtension (b : ℕ) (N E : FiniteGrp.{0}) : Prop :=
+  ∃ Q : FiniteGrp.{0}, Nat.card Q = 2 ^ b * 9 ∧ CoreFreeSolvable Q ∧ Order1152CoreExtension N Q E
+
+/-- Every group of order 1152 has one of the stated normal subgroups or
+a mixed Sylow two core of order 8, 16, 32 or 64. -/
+private theorem order1152_small_core_cases (G : FiniteGrp.{0}) (hG : Nat.card G = 1152) :
+    HasNormalSylowTwo G ∨ HasNormalPrime 3 G ∨
+      (∃ L : Subgroup G, L.Normal ∧ Nat.card L = 9) ∨
+      ∃ b, (1 ≤ b ∧ b ≤ 4) ∧ ∃ N : FiniteGrp.{0}, Nat.card N = 2 ^ (7 - b) ∧
+        4 ≤ Group.rank N ∧ CoreQuotientExtension b N G := by
+  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let : Group.IsSolvable G := isSolvable_of_card_two_pow_mul_nine (a := 7) hG
+  let P : Sylow 2 G := default
+  let K := P.normalCore
+  by_cases hnormal : HasNormalSylowTwo G
+  · exact Or.inl hnormal
+  by_cases hthree : HasNormalPrime 3 G
+  · exact Or.inr (Or.inl hthree)
+  by_cases hnine : ∃ L : Subgroup G, L.Normal ∧ Nat.card L = 9
+  · exact Or.inr (Or.inr (Or.inl hnine))
+  obtain ⟨b, hb7, hQ, hb4⟩ := exists_card_solvable_sylowCore_quotient_odd_nine_or_fifteen P
+    (a := 7) (Or.inl rfl) hG
+  have hKcard : Nat.card K = 2 ^ (7 - b) := by
+    have hM := K.card_mul_index
+    rw [K.index_eq_card, hQ, hG] at hM
+    have hpow : 2 ^ (7 - b) * (2 ^ b * 9) = 1152 := by
+      rw [← mul_assoc, ← pow_add, Nat.sub_add_cancel hb7]
+      decide
+    exact Nat.eq_of_mul_eq_mul_right (by positivity) (hM.trans hpow.symm)
+  have hb1 : 1 ≤ b := by
+    by_contra! hb
+    have hb0 : b = 0 := by omega
+    have hPcard := (sylow_card_index_of_card_eq_prime_pow_mul P (a := 7) hG
+      (show ¬ 2 ∣ 9 by decide)).1
+    have hKP : K = P.toSubgroup := Subgroup.eq_of_le_of_card_ge P.normalCore_le (by
+      rw [hPcard, hKcard, hb0, Nat.sub_zero])
+    exact hnormal ⟨P, hKP ▸ inferInstanceAs K.Normal⟩
+  have hcore (N : Subgroup (G ⧸ K)) (hn : N.Normal) (hp : IsPGroup 2 N) : N = ⊥ := by
+    let : N.Normal := hn
+    exact normal_pgroup_eq_bot_sylowCore_quotient P N hp
+  obtain ⟨H, hHn, hH, _, _⟩ :=
+    exists_normal_abelian_odd_hall_of_card_two_pow_mul_nine_or_fifteen
+      (a := b) (q := 9) (Or.inl rfl) hQ hcore
+  let : H.Normal := hHn
+  have hKpow : IsPGroup 2 K := IsPGroup.of_card hKcard
+  have hA : 9 ∣ Nat.card (MulAut K) := by
+    by_contra h
+    obtain ⟨L, hLnormal, hL⟩ :=
+      exists_normal_three_or_nine_over_normal_two K hKpow h H hH
+    rcases hL with hL | hL
+    · exact hthree ⟨L, hLnormal, hL⟩
+    · exact hnine ⟨L, hLnormal, hL⟩
+  have hr := rank_four_le_of_nine_dvd_mulAut hKpow hA
+  have hcases : 1 ≤ b ∧ b ≤ 4 := ⟨hb1, hb4⟩
+  have hsol : Group.IsSolvable (G ⧸ K) := (isSolvable_iff_sylow_core_quotient P).mp inferInstance
+  exact Or.inr (Or.inr (Or.inr ⟨b, hcases, FiniteGrp.of K, hKcard, hr,
+    FiniteGrp.of (G ⧸ K), hQ, ⟨hsol, hcore⟩, hthree, hnine, ⟨H, hHn, hH⟩,
+    ⟨extensionOfQuotient K (MulEquiv.refl _)⟩⟩))
+
+private theorem order1152_fixed_core_quotient_le (N Q : FiniteGrp.{0}) {b B D C : ℕ}
+    (hb₁ : 1 ≤ b) (hb₃ : b ≤ 4) (hN : Nat.card N = 2 ^ (7 - b))
+    (hQ : Nat.card Q = 2 ^ b * 9) (hfree : CoreFreeSolvable Q)
+    (hS : ∀ S : Sylow 3 (MulAut N), Nat.card S ≤ B)
+    (hR : ∀ U : Subgroup (MulAut N), Nat.card U = 9 → Nat.card (normalizerSylowTwo U) ≤ D)
+    (hfixed : 2 ^ (7 - b) ≤ 16 * C) :
+    gWith (Order1152CoreExtension N Q) 1152 ≤
+      B ^ 2 * D ^ min b 2 * C ^ ((2 ^ b - 1) * min b 2) := by
+  let : Group.IsSolvable Q := hfree.1
+  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨H, hHn, hH, _, _⟩ :=
+    exists_normal_abelian_odd_hall_of_card_two_pow_mul_nine_or_fifteen (Or.inl rfl) hQ hfree.2
+  let : H.Normal := hHn
+  let T : Sylow 2 Q := default
+  have hT := (sylow_card_index_of_card_eq_prime_pow_mul T hQ (by decide : ¬ 2 ∣ 9)).1
+  have hcop : (2 ^ b).Coprime 9 := (by decide : Nat.Coprime 2 9).pow_left b
+  have hcomp : (T : Subgroup Q).IsComplement' H :=
+    Subgroup.isComplement'_of_coprime (by rw [hT, hH, hQ]) (by rw [hT, hH]; exact hcop)
+  let φ : T →* MulAut H :=
+    H.normalizerMonoidHom.comp (Subgroup.inclusion (H.normalizer_eq_top ▸ le_top))
+  let e : Q ≃* H ⋊[φ] T := (SemidirectProduct.mulEquivSubgroup hcomp.symm).symm
+  have hsize : Nat.card N * Nat.card (H ⋊[φ] T) = 1152 := by
+    rw [Nat.card_congr e.symm.toEquiv, hN, hQ, ← mul_assoc, ← pow_add,
+      Nat.sub_add_cancel (show b ≤ 7 by omega)]
+    decide
+  obtain ⟨z, hz⟩ := exists_generators_sylow_two_of_solvable_odd_nine_or_fifteen T (Or.inl rfl) hQ hfree.2
+  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have h := hall_nine_semidirect_core_le_without_identity_row N H T (Fin (min b 2)) φ z hz
+    hN hH T.isPGroup' (a := 7) hsize hS hR hfixed
+  rw [hT, Nat.card_fin] at h
+  have hcover := Higman.gWith_le_of_order_cover (P := Order1152CoreExtension N Q)
+    (Q := fun E => ¬ HasNormalPrime 3 E ∧ (¬ ∃ L : Subgroup E, L.Normal ∧ Nat.card L = 9) ∧
+      Nonempty (GroupExtension N E (H ⋊[φ] T))) (n := 1152) (by
+        rintro E _ ⟨hthree, hfive, _, ⟨S⟩⟩
+        exact ⟨hthree, hfive, ⟨changeQuotient e S⟩⟩)
+  exact hcover.trans h
+
+private theorem order1152_core_count_of_kernel_restriction (R : FiniteGrp.{0} → Prop)
+    {b B D C : ℕ} (hb₁ : 1 ≤ b) (hb₃ : b ≤ 4) (hfixed : 2 ^ (7 - b) ≤ 16 * C)
+    (hsylow : ∀ N : FiniteGrp.{0}, Nat.card N = 2 ^ (7 - b) → R N →
+      ∀ S : Sylow 3 (MulAut N), Nat.card S ≤ B)
+    (hnormalizer : ∀ N : FiniteGrp.{0}, Nat.card N = 2 ^ (7 - b) → R N →
+      ∀ U : Subgroup (MulAut N), Nat.card U = 9 → Nat.card (normalizerSylowTwo U) ≤ D) :
+    gWith (fun E => ∃ N : FiniteGrp.{0}, Nat.card N = 2 ^ (7 - b) ∧ R N ∧
+      CoreQuotientExtension b N E) 1152 ≤ gWith R (2 ^ (7 - b)) *
+      (gWith CoreFreeSolvable (2 ^ b * 9) * (B ^ 2 * D ^ min b 2 * C ^ ((2 ^ b - 1) * min b 2))) := by
+  apply gWith_by_restricted_kernel_le R (CoreQuotientExtension b)
+  · rintro N N' E e ⟨Q, hQ, hfree, hthree, hfive, hH, ⟨S⟩⟩
+    exact ⟨Q, hQ, hfree, hthree, hfive, hH, ⟨changeKernel e S⟩⟩
+  · intro N hN hR
+    have h := gWith_by_restricted_kernel_le CoreFreeSolvable (Order1152CoreExtension N)
+      (2 ^ b * 9) 1152 _ (order1152_core_quotient_transport N)
+      (fun Q hQ hfree => order1152_fixed_core_quotient_le N Q hb₁ hb₃ hN hQ hfree
+        (hsylow N hN hR) (hnormalizer N hN hR) hfixed)
+    exact h
+
+private def order1152KernelCap : Fin 4 → Fin 3 → ℕ :=
+  ![![1068, 7, 1], ![7, 7, 0], ![1, 0, 0], ![0, 0, 0]]
+
+private def order1152QuotientCap : Fin 4 → ℕ := ![5, 5, 291, 3112]
+
+private def order1152Weight (i : Fin 4) (r : ℕ) : ℕ :=
+  let b := i.val + 1
+  let n := 7 - b
+  let B := 3 ^ (r / 2 + (r / 2).factorial.factorization 3)
+  let D := 2 ^ (r * (r - 1) / 2 + r * (n - r))
+  let C := 2 ^ (n - 4)
+  order1152QuotientCap i * (B ^ 2 * D ^ min b 2 * C ^ ((2 ^ b - 1) * min b 2))
+
+private theorem quotient_cap (i : Fin 4) :
+    gWith CoreFreeSolvable (2 ^ (i.val + 1) * 9) ≤ order1152QuotientCap i := by
+  have h (n : ℕ) : gWith CoreFreeSolvable n ≤ g n :=
+    Set.ncard_le_ncard (Set.image_mono fun _ hn => hn.1) (classes_finite _)
+  fin_cases i
+  · exact (h 18).trans g_eighteen_le_five
+  · exact gWith_order36_core_free_le_five
+  · exact (h 72).trans g_seventy_two_le_two_hundred_ninety_one
+  · exact (h 144).trans g_one_hundred_forty_four_le_3112
+
+private theorem kernel_cap (i : Fin 4) (j : Fin 3) (hr : 4 + j.val ≤ 7 - (i.val + 1)) :
+    gWith (fun N => Group.rank N = 4 + j.val) (2 ^ (7 - (i.val + 1))) ≤ order1152KernelCap i j := by
+  fin_cases i <;> fin_cases j <;> norm_num at hr
+  · exact (Set.ncard_le_ncard (Set.image_mono fun _ h => h.1) (classes_finite _)).trans g_sixty_four_le_1068
+  · exact g_sixty_four_rank_five_le_seven
+  · exact g_sixty_four_rank_six_le_one
+  · exact (Higman.gWith_le_of_order_cover (fun _ _ h => (show Group.rank _ = 4 from h).ge)).trans
+      g_thirty_two_rank_ge_four_le_seven
+  · exact (Higman.gWith_le_of_order_cover (fun _ _ h => (show Group.rank _ = 5 from h).ge.trans'
+      (by decide : 4 ≤ 5))).trans g_thirty_two_rank_ge_four_le_seven
+  · exact (Higman.gWith_le_of_order_cover (fun _ _ h => (show Group.rank _ = 4 from h).ge)).trans
+      order1152_order16_rank_ge_four_le
+
+private def coreAt (i : Fin 4) (j : Fin 3) (G : FiniteGrp.{0}) : Prop :=
+  ∃ N : FiniteGrp.{0}, Nat.card N = 2 ^ (7 - (i.val + 1)) ∧ Group.rank N = 4 + j.val ∧
+    CoreQuotientExtension (i.val + 1) N G
+
+private theorem core_at_le (i : Fin 4) (j : Fin 3) :
+    gWith (coreAt i j) 1152 ≤ order1152KernelCap i j * order1152Weight i (4 + j.val) := by
+  let b := i.val + 1
+  let n := 7 - b
+  let r := 4 + j.val
+  by_cases hr : r ≤ n
+  · have h := order1152_core_count_of_kernel_restriction (fun N => Group.rank N = r)
+      (b := b) (B := 3 ^ (r / 2 + (r / 2).factorial.factorization 3))
+      (D := 2 ^ (r * (r - 1) / 2 + r * (n - r))) (C := 2 ^ (n - 4))
+      (by dsimp [b]; omega) (by dsimp [b]; omega) (by fin_cases i <;> decide)
+      (fun N hN hR S => by
+        rw [← hR]
+        exact Nat.le_of_dvd (by positivity) (card_sylow_three_mulAut_dvd_three_pow_frattini
+          (IsPGroup.of_card hN) S))
+      (fun N hN hR U _ => hR ▸ card_normalizerSylowTwo_binary_le_of_rank hN U)
+    exact h.trans (Nat.mul_le_mul (kernel_cap i j hr) (Nat.mul_le_mul_right _ (quotient_cap i)))
+  · have he : classesWith (coreAt i j) 1152 = ∅ := by
+      rw [Set.eq_empty_iff_forall_notMem]
+      rintro _ ⟨E, ⟨_, N, hN, hR, _⟩, rfl⟩
+      have hu := rank_le_of_card_two_pow N hN
+      rw [hR] at hu
+      exact hr hu
+    change (classesWith (coreAt i j) 1152).ncard ≤ _
+    rw [he, Set.ncard_empty]
+    exact Nat.zero_le _
+
+private def mixedCore (E : FiniteGrp.{0}) : Prop :=
+  ∃ b, (1 ≤ b ∧ b ≤ 4) ∧ ∃ N : FiniteGrp.{0}, Nat.card N = 2 ^ (7 - b) ∧
+    4 ≤ Group.rank N ∧ CoreQuotientExtension b N E
+
+private theorem order1152_small_mixed_core_le :
+    gWith mixedCore 1152 ≤ 413622153216 := by
+  let F (k : Fin 4 × Fin 3) := coreAt k.1 k.2
+  calc
+    _ ≤ ∑ k, gWith (F k) 1152 := by
+      apply Higman.gWith_le_sum_of_order_cover F
+      rintro E _ ⟨b, ⟨hb, hb'⟩, N, hN, hR, hcore⟩
+      have hr := rank_le_of_card_two_pow N hN
+      let i : Fin 4 := ⟨b - 1, by omega⟩
+      let j : Fin 3 := ⟨Group.rank N - 4, by omega⟩
+      refine ⟨(i, j), N, ?_, ?_, ?_⟩
+      · simpa only [show i.val + 1 = b by dsimp [i]; omega] using hN
+      · dsimp [j]
+        omega
+      · simpa only [show i.val + 1 = b by dsimp [i]; omega] using hcore
+    _ ≤ ∑ k : Fin 4 × Fin 3, order1152KernelCap k.1 k.2 * order1152Weight k.1 (4 + k.2.val) :=
+      sum_le_sum fun k _ => core_at_le k.1 k.2
+    _ = _ := by decide +kernel
+
+/-- The three normal families and the four mixed core sizes cover every order-1152 group. -/
+theorem order1152_ranked_count_le : g 1152 ≤ 499469372768 := by
+  let F : Fin 4 → FiniteGrp.{0} → Prop := ![HasNormalSylowTwo, HasNormalThree,
+    fun G => ∃ N : Subgroup G, N.Normal ∧ Nat.card N = 9, mixedCore]
+  have h := Higman.gWith_le_sum_of_order_cover F (n := 1152) (P := fun _ => True) (by
+    intro E hE _
+    rcases order1152_small_core_cases E hE with h | h | h | h
+    · exact ⟨0, h⟩
+    · exact ⟨1, h⟩
+    · exact ⟨2, h⟩
+    · exact ⟨3, h⟩)
+  have htwo : gWith (F 0) 1152 ≤ 2150538336 := order1152_normal_two_le
+  have hthree : gWith (F 1) 1152 ≤ 2195109504 := order1152_normal_three_le
+  have hnine : gWith (F 2) 1152 ≤ 81501571712 := order1152_normal_nine_ranked_le
+  have hm : gWith (F 3) 1152 ≤ 413622153216 := order1152_small_mixed_core_le
+  have hsum : g 1152 ≤ gWith (F 0) 1152 + (gWith (F 1) 1152 +
+      (gWith (F 2) 1152 + gWith (F 3) 1152)) := by
+    have h0 : gWith (fun _ => True) 1152 = g 1152 := by simp [gWith, g]
+    rw [h0] at h
+    simpa only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero,
+      Fin.succ_zero_eq_one, Fin.succ_one_eq_two, show (2 : Fin 3).succ = (3 : Fin 4) by decide] using h
+  exact hsum.trans ((Nat.add_le_add htwo (Nat.add_le_add hthree (Nat.add_le_add hnine hm))).trans
+    (by decide))
+
+end Erdos1160
+
+/--
+info: 'Erdos1160.order1152_ranked_count_le' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Erdos1160.order1152_ranked_count_le

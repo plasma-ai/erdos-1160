@@ -1,0 +1,1609 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{alltt}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{bookmarksnumbered=true,pdftitle={Group counts below powers of two},pdfauthor={Plasma AI}}
+\usepackage[capitalise,nameinlink,noabbrev]{cleveref}
+\usepackage{xurl}
+\def\UrlBreaks{\do\_\do\/\do\.\do\-\do\:}
+\def\UrlBigBreaks{}
+\Urlmuskip=0mu
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\gs}{g_{\mathrm{sol}}}
+\newcommand{\gns}{g_{\mathrm{ns}}}
+\newcommand{\gauss}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\leanid}[1]{\expandafter\nolinkurl\expandafter{\detokenize{#1}}}
+
+\newenvironment{leanlisting}{\begin{quote}\footnotesize\begin{alltt}}{\end{alltt}\end{quote}}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.15}
+
+\title{Group counts below powers of two}
+\author{Plasma AI}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $g(n)$ count isomorphism classes of finite groups of order $n$. For Erd\H{o}s Problem~1160 we give a computer-assisted proof that $g(n)\le g(2^m)$ for every $m\ge0$ and $1\le n\le2^m$. The inequality is strict for $m\ge2$ and $n<2^m$. The proof uses exact finite comparisons through exponent~330 and explicit estimates from exponent~331. The written proof uses the classification of finite simple groups and presentation estimates from version~3 of Li and Qiao's unrefereed preprint. The accompanying Lean development proves the weak pointwise comparison for $1\le n\le2^m$ through exponent~15, proves the strict cumulative comparison for $7\le m\le15$, and gives a conditional proof for all exponents with four hypotheses supplied by the written proof.
+\end{abstract}
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+
+\subsection{The problem}
+For a natural number $n$, take the finite groups of order $n$ up to isomorphism and let $g(n)$ be the cardinality of this set of classes. Each class has a representative with underlying set $\{1,\ldots,n\}$, so this cardinality is finite. Blackburn, Neumann and Venkataraman~\cite[Question~22.16]{BNV07} ask whether $g(n)<g(2^m)$ for $1<n<2^m$ and give Higman and Erd\H{o}s as possible attributions. The weak inequality appears in the Budapest problem booklet~\cite[Problem~5.71]{Va99}. Bloom~\cite{Bloom} lists the statement $g(n)\le g(2^m)$ for $1\le n\le2^m$ as Erd\H{o}s Problem~1160.
+
+In concurrent work in October 2026, Su and Xia~\cite{SX26} and Li and Qiao~\cite[Corollary~1.5]{LQ26} each proved $g(n)<g(2^m)$ for $1\le n<2^m$ and all sufficiently large $m$ without specifying a threshold. Guillabert and Camelo~\cite{GC26} give a separate computer-assisted argument for all exponents, with an explicit large-exponent estimate from $m=121$. Heugh~\cite{Heugh26} gives a computer-assisted argument for the weak pointwise inequality at every exponent. Meng~\cite[Theorem~A]{Meng26} gives an argument for the strict cumulative comparison for every $m\ge7$ and deduces the full pointwise result using the small cases. In the remark in \S3.1 of that manuscript, Meng supplies a quadratic correction to the map in the converse of Guillabert and Camelo's Lemma~3.3. We have not independently verified these three manuscripts in full. We make no claim of priority.
+
+\subsection{Previous work}
+Higman~\cite{Hig60} constructed large families of $p$-groups with central elementary abelian Frattini subgroup. His lower bound and Sims's upper bound~\cite{Sims65} determine the leading term $2a^3/27$ in $\log_p g(p^a)$. Sims obtained an upper error of order $a^{8/3}$. Newman and Seeley improved it to $O(a^{5/2})$, as presented in Blackburn, Neumann and Venkataraman~\cite[Chapter~5]{BNV07}. Pyber~\cite{Pyber93} bounded the number of groups of general order in terms of the largest prime exponent in the factorization. Pyber~\cite[Conjecture~2.4]{Pyber98} conjectured that the proportion of nilpotent groups among groups of order at most $x$ tends to one. As Li and Qiao~\cite[discussion following (9)]{LQ26} explain, Mann observed that this would force the proportion of $2$-groups to tend to one as well.
+
+Blackburn, Neumann and Venkataraman~\cite[p.~264]{BNV07} report that Ioannis Pantelidakis proved the strict comparison in his Oxford D.Phil.\ thesis for odd $n$ with $1<n<2^m$ and $m\ge3619$. Formal Conjectures~\cite{FC} credits Pantelidakis with the weak inequality in this range.
+
+Exact counts supply the initial comparisons. Eick and O'Brien~\cite{EO99} enumerated the groups of order $2^9$ and computed descendant counts at order $2^{10}$ for the enumeration with Besche~\cite{BEO02,Eick25}. Burrell gave the corrected total $g(2^{10})=49{,}487{,}367{,}289$ and the counts by rank and exponent-$2$ class used below~\cite{Burrell22,Burrell,BurrellThesis}. We use Horn's group-count data~\cite{Horn}. Patrick White's AI-generated working report on Erd\H{o}s Problem a Day~\cite{EPaD} gives the strict cumulative comparison at $m=11$, using a lower bound from Eick~\cite{Eick25}. Leandre Jack~\cite{Jack26} posted checks of the pointwise comparison through $m=11$ and the weak cumulative comparison for $7\le m\le11$ on the Erd\H{o}s Problems forum. Joost Orchidee Winter~\cite{Winter26} posted an AI-generated proof and arithmetic records for the pointwise comparison through $m=13$. On Left to Solve, \texttt{dannyward630}~\cite{LeftToSolve26} posted proof notes for each exponent from $12$ through $24$. We have not independently checked these notes.
+
+Set $F(x)=\sum_{1\le n\le x}g(n)$. Su and Xia~\cite[Theorem~1.1 and Corollary~8.10]{SX26} prove that $F(2^m-1)<g(2^m)$ for all sufficiently large $m$ and that $F(2^m-1)\sim g(2^{m-1})$ as $m\to\infty$. Li and Qiao obtain both conclusions in concurrent work~\cite[Corollaries~1.5 and 15.11]{LQ26}. These give both parts of Blackburn, Neumann and Venkataraman's Question~22.18~\cite[p.~265]{BNV07}, and the strict cumulative comparison implies the eventual strict pointwise comparison. Li and Qiao~\cite[Theorems~1.1 and 14.4]{LQ26} obtain $\log_p g(p^a)=2a^3/27-4a^2/9+O(a)$ by combining their upper bound with Higman's lower bound. Their upper bound uses an orbit count of Bl\"aser, Li, Qiao and Rogovskyy~\cite{BLQR25} for groups with central elementary abelian Frattini subgroup. We use the presentation estimates from version~3 of Li and Qiao's preprint to obtain bounds with explicit cutoffs. The authors describe that version as a work in progress.
+
+Josh Tetrick and Flock~\cite{Flock26} and \texttt{siddsrini}~\cite{Siddsrini26} released Lean packages for the eventual weak cumulative inequality $F(2^m-1)\le g(2^m)$, the sum variant in Formal Conjectures~\cite{FC}.
+
+\subsection{The main result}
+\begin{theorem}\label{thm:main}
+For all $m\ge0$ and $1\le n\le2^m$ we have $g(n)\le g(2^m)$. The inequality is strict if $m\ge2$ and $n<2^m$.
+\end{theorem}
+At $m=0$ the only order is $1$. At $m=1$ both possible orders have one isomorphism class. The proof is computer-assisted and has not been refereed.
+
+The Lean development also gives an explicit threshold for a stronger comparison under two hypotheses. Both follow from the classification of finite simple groups, as discussed in \cref{sec:cubic}.
+
+\begin{theorem}\label{thm:conditional}
+Suppose every nonabelian finite simple group can be generated by two elements and there are at most fifteen such groups of each order up to isomorphism. Then for every $m\ge35740$,
+\[
+ \sum_{1\le n<2^m}g(n)<g(2^m).
+\]
+\end{theorem}
+The Lean proof takes these two facts as hypotheses. We explain the threshold in \cref{sec:lean}. The proof of \cref{thm:main} does not require this cumulative estimate.
+
+\subsection{Method}
+We first use the injection $G\mapsto G\times C_2$ to compare powers of two and to reduce each fixed odd part to the largest order with that odd part below the cutoff. Higman's family supplies a common lower bound for the comparisons. For small orders we combine exact enumeration with extension counts at the missing orders. For larger mixed orders we count solvable chief factors and radical-free quotients or count extensions over a prescribed binary kernel. At odd part~three, coset actions and the two normal Sylow cases permit sharper bounds, including relative counts by injection into families of $2$-groups. For $m\ge331$ we bound whole families of orders at once. Write $G_m=g(2^m)$. In units of $G_m$, the bounds for odd part $3$, for $5,7,11,13$ together, for $9,15$ together and for odd part at least $17$ add to
+\[
+  \frac18+\frac18+\frac1{256}+\frac14=\frac{129}{256}.
+\]
+The joint bound for $9,15$ implies separate bounds for solvable and nonsolvable groups. This gives the five estimates used by the Lean reduction in \cref{sec:lean}.
+
+\subsection{The written proof and the Lean development}
+The repository~\cite{Formalization} contains the Lean~4 development and the written proof, which starts at \path{blueprint/proof.md}. \Cref{tab:coverage} lists the parts of the proof. Sections~\ref{sec:reductions}--\ref{sec:large} explain the estimates and point to the complete arguments and numerical checks. \Cref{sec:computations} gives commands for the computations. \Cref{sec:cubic} gives a separate cubic estimate that avoids enumerating orders in part of the range. \Cref{sec:lean} states the Lean reduction and its four hypotheses. The repository statement follows Formal Conjectures~\cite{FC}.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Range & Proof and numerical checks \\
+\midrule
+$m\le14$ & \leanid{erdos_1160_of_le_fourteen}, with a written comparison in \path{blueprint/base_and_odd.md} and its linked programs \\
+Odd orders & \leanid{erdos_1160_of_not_eight_or_twelve_dvd} for the weak pointwise comparison. The stronger odd-order sums use \path{blueprint/base_and_odd.py} and \path{blueprint/assets/odd_order_comparison.py}. \\
+$15\le m\le18$ & \leanid{erdos_1160_fifteen_strict} and \leanid{cumulative_fifteen_lt} at $m=15$. For all four intervals see \path{blueprint/pointwise_intervals_15_18.md}, \path{blueprint/small_cases_screen.py} \\
+$19\le m\le32$ & \path{blueprint/mixed_finite.md}, \path{blueprint/mixed_finite.py}, \path{blueprint/mixed_prime.py}, \path{blueprint/other_odd_23_32.py}, and the linked small-cofactor computations \\
+$33\le m\le330$ & \path{blueprint/mixed_order_bounds_33_330.md}, \path{blueprint/mixed_screens.py}, \path{blueprint/nonsolvable_middle.py}, \path{blueprint/relative_three.py} \\
+$m\ge331$ & \path{blueprint/assets/pointwise_cutoff_331.md}\newline\path{blueprint/assets/pointwise_cutoff_331.py} \\
+\bottomrule
+\end{tabularx}
+\caption{The ranges of the pointwise comparison and the principal checks. The binary presentation bounds used in several ranges are given in \cref{sec:two-groups}.}
+\label{tab:coverage}
+\end{table}
+
+% ===========================================================================
+\section{Reductions and the lower bound}\label{sec:reductions}
+
+We write $h(n)$ for the odd part of a positive integer $n$, and $\gs(n)$ and $\gns(n)$ for the numbers of solvable and nonsolvable isomorphism classes of order $n$. For a prime $p$, $|X|_p$ denotes the $p$-part of the order of a finite group $X$.
+
+\begin{proposition}\label[proposition]{prop:doubling}
+For every positive integer $n$, $g(n)\le g(2n)$, with strict inequality when $n$ is even. In particular, $g(2^r)<g(2^s)$ whenever $r<s$ and $s\ge2$. For odd $h>1$ and $b=\lceil\log_2 h\rceil\le m$, every order $2^a h<2^m$ has $g(2^a h)\le g(2^{m-b}h)$.
+\end{proposition}
+The first two assertions are proved by \leanid{erdos_1160_two_mul} and \leanid{erdos_1160_two_pow_lt}. The written argument is in \path{blueprint/assets/order_4096.md}.
+
+\begin{proof}
+Direct product with $C_2$ cancels by Krull--Remak--Schmidt~\cite[Theorem~3.3.8]{Robinson96}. There is also a direct argument. In an isomorphism $G\times C_2\cong H\times C_2$, let $(x,c^i)$ generate the image of the distinguished $C_2$ factor. If $i=1$, quotienting by this image gives $H$. If $i=0$, the transported projection to $C_2$ splits $H=L\times\langle x\rangle$, and quotienting $H\times C_2$ by $\langle x\rangle$ again gives a group isomorphic to $H$. In both cases the quotient is isomorphic to $G$. For even $n$ the cyclic group of order $2n$ has exponent $2n$, while each product $G\times C_2$ of order $2n$ has exponent at most $n$. Iterating the injection proves the comparisons, using $a\le m-b$ for the fixed odd part.
+\end{proof}
+
+\begin{proposition}\label[proposition]{prop:higman}
+For $d,w\ge0$, $d+w=m$ and $D=\binom{d+1}{2}\ge w$, set
+\[
+ H(d,w)=\frac{\prod_{i=0}^{w-1}(2^D-2^i)}
+ {|\mathrm{GL}(d,2)|\,|\mathrm{GL}(w,2)|},
+ \qquad H_m=\max_{d,w}H(d,w).
+\]
+Then $g(2^m)\ge H_m$. For $m\ge7$ we also have $g(2^m)\ge2^{J(m)}$, where
+\begin{equation}\label{eq:J}
+ J(m)=\frac{2m^3}{27}-\frac{4m^2}{9}+\frac{2m}{9}-2.
+\end{equation}
+\end{proposition}
+The construction is given in \path{blueprint/proof.md} and \path{blueprint/assets/order_4096.md}, and the derivation of $J(m)$ is given in \path{blueprint/base_and_odd.md}. Li and Qiao use the same exponent in their refinement of Higman's bound~\cite[Proposition~14.5]{LQ26}. The exponent bound is proved in Lean by \leanid{erdos_1160_higman}.
+
+\begin{proof}
+Use $V=\mathbb F_2^d$ and $W=\mathbb F_2^w$ as quotient and central kernel. Choose the squares of basis lifts and the commutators of their pairs in $W$. The $D$ vectors define multiplication on $V\times W$ via a bilinear factor system with those diagonal and lower-triangular entries. A spanning tuple makes $W$ the Frattini subgroup, so each isomorphism class has at most $|\mathrm{GL}(d,2)|\,|\mathrm{GL}(w,2)|$ tuples. The numerator counts the surjective linear maps $\mathbb F_2^D\to W$. For the exponent bound choose $d=\lfloor(2m-1)/3\rfloor$, $w=m-d$. For $m\ge6$ one has $d\ge3$ and $2w\le d+3\le2D$, so $D\ge w$. The number of $w$-dimensional quotient spaces of a fixed $D$-space is at least $2^{w(D-w)}$. Dividing by $|\mathrm{GL}(d,2)|\le2^{d^2}$ gives exponent $w(D-w)-d^2$. For $m=3k,3k+1,3k+2$ its excess over $J(m)$ is respectively $k/3$, $k/3+31/27$ and $47/27$.
+\end{proof}
+
+% ===========================================================================
+\section{Exponents through fourteen}\label{sec:base}
+
+\begin{proposition}\label[proposition]{prop:base}
+For $m\le14$ and $1\le n\le2^m$, we have $g(n)\le g(2^m)$, strictly when $m\ge2$ and $n<2^m$. For $2\le m\le10$ the exact values used are
+\[
+\begin{array}{@{}r*{9}{r}@{}}
+m&2&3&4&5&6&7&8&9&10\\
+\max_{n<2^m}g(n)&1&2&5&15&52&267&2328&56092&10494213\\
+g(2^m)&2&5&14&51&267&2328&56092&10494213&49487367289
+\end{array}
+\]
+where the maxima range over positive orders. At $m=11$ the sum for $1\le n<2048$ is $49{,}910{,}538{,}480$, below the lower bound $1{,}571{,}891{,}390{,}832{,}153$ for $g(2048)$.
+\end{proposition}
+Lean proves the weak pointwise comparison for $1\le n\le2^m$ by \leanid{erdos_1160_of_le_fourteen}. The written comparisons are detailed in \path{blueprint/base_and_odd.md}.
+
+\begin{proof}
+At $m=0,1$ each order in question has one group. For $2\le m\le10$, \path{blueprint/base_and_odd.py} takes the maximum below $2^m$ of the sums of Horn's solvable and nonsolvable counts. At $m=11$ both columns of Horn's table are known at every order from $1$ through $2047$. Their sum over this range gives the stated total, and the ceiling of $H_{11}$ gives the lower bound. At $m=12,13,14$ take the maximum of the available counts and bound each missing nonpower separately. Earlier powers of two are covered by \cref{prop:doubling}. The table gives the largest bound assigned to a missing nonpower at each exponent and the ceiling of the corresponding Higman rational.
+\begin{center}
+\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$m$ & Largest assigned bound & Lower bound for $g(2^m)$\\
+\midrule
+12 & $38720962820075812106$ & $850708381310969242147$\\
+13 & $7467305925887546767444763648$ & $28656981148759631075660238077$\\
+14 & $4709444355830852712671426907931806392$ & $7707603719228216626953140937901667783$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At order $3072=3\cdot2^{10}$, Schur--Zassenhaus gives at most $730g(1024)$ with normal Sylow $2$-subgroup and $2^{10}g(1024)$ with normal Sylow $3$-subgroup. The first factor allows conjugation of the $3$-action into a Sylow subgroup of the automorphism group and uses $|\mathrm{GL}(10,2)|_3=729$. The second factor counts homomorphisms from a group on at most ten generators to $C_2$. In the remaining case the action on the three Sylow $2$-subgroups has image $S_3$ and kernel $K$ of order $512$. The preimage $M$ of $A_3$ is $K\rtimes\langle q\rangle$. A transposition lift $t$ normalizing $\langle q\rangle$ inverts $q$, so $t^2$ lies in $C_K(q)$. Its action on $K$ and its square determine the extension of $M$. On the Frattini quotient of rank $d$, write $a+2r=d$ for the fixed and moving dimensions of $q$. If $I(a)$ counts linear maps $T$ on $\mathbb F_2^a$ with $T^2=1$, the number of action and square choices is at most
+\[
+ I(a)|\mathrm{GL}(r,4)|\,2^{(a+r)(9-d)+a+9-d}.
+\]
+The factor $I(a)$ is obtained by choosing the image and kernel of $T-1$ and the induced isomorphism from the quotient by the kernel to the image. Maximizing over $r\ge1$ and $a+2r\le9$ gives $94{,}755{,}225{,}600$. Multiplication by $g(1536)=408{,}641{,}062$ and addition of the normal Sylow terms give the first upper bound. The program \path{blueprint/assets/finite_group_counts.py} computes this bound and the maximum of the tabulated counts below $4096$.
+
+At $m=13$, let a solvable group act on the cosets of a Sylow $2$-subgroup. The image has odd Fitting subgroup $A$ because a normal $2$-subgroup has orbits of equal size dividing the odd degree. The quotient embeds in $\operatorname{Out}(A)$ by the self-centralizing property of the Fitting subgroup~\cite{Smith}. Over the binary kernel, Schur--Zassenhaus splits the preimage of $A$. Lifts of generators of the Fitting quotient can be chosen to normalize the odd complement. Their conjugation actions and the binary coordinates of their relator values determine the extension. These relator coordinates lie in the fixed subgroup of the odd complement. When the odd complement acts trivially on the kernel, it is normal. In this case, at order $6912$ with $A\cong C_3^2$, the extension count over $A$ uses restriction in degree-two cohomology to a Sylow $3$-subgroup~\cite{Brown10,EM47}. The eight missing mixed orders are listed in \path{blueprint/assets/order_8192.md}. The program \path{blueprint/assets/order_comparison_8192.py} computes their bounds, including the $99{,}926$ nonsolvable groups at order $7680$ from Eick, Horn and Hulpke~\cite{EHH}, and compares them and the tabulated counts with the Higman lower bound.
+
+At $m=14$ the largest missing-order bound occurs at $12288=3\cdot2^{12}$. Its two normal Sylow cases use the rank-dependent weights $|\mathrm{GL}(d,2)|_3$ and $2^d$. The $S_3$ case uses a kernel of order $2048$, counts involutions on the fixed block by rank of $T-1$, and counts semilinear involutions on the moving block by $|\mathrm{GL}(r,4)|/|\mathrm{GL}(r,2)|$. The square is fixed by both actions. To obtain the binary counts for this comparison, quotient by a central involution in the derived subgroup and iterate at fixed Frattini rank. For quotient $U$, put $j=\log_2|U|$, $k=\log_2|U'|$, $c=\operatorname{cl}(U)$, $v=d(U'/\gamma_3U)$, and $\delta_0=d(U/Z(U))$. Write $\binom{\delta_0}{2}-v=\binom{r}{2}+t$ with $0\le t<r$. The upper exponent for $|H^2(U,\mathbb F_2)|$ at rank $d$ is
+\[
+ \left\lfloor\frac{(d-1)(j+k)}{2}\right\rfloor
+ -k(d-\delta_0)+d-\binom{\delta_0}{3}+\binom{r}{3}
+ +\binom{t}{2}-\sum_{i=3}^{c}\max(0,\delta_0-i).
+\]
+The two commutator savings apply to distinct factors of the Ellis--Wiegold multiplier bound~\cite{EW99,KMT25,Rai24}. The universal coefficient sequence supplies the additional $d$ bits. The program maximizes over admissible $\delta_0$ and sequences of class and rank of the second layer, starting at Burrell's rank counts for order $1024$ or at an abelian quotient counted by partitions. See \path{blueprint/assets/order_12288.md} and \path{blueprint/assets/cohomology_12288.py}. The program \path{blueprint/assets/order_comparison_16384.py} matches the 25 separately bounded orders to the missing nonpowers and compares the maximum over all nonpowers with $2^{122}<g(2^{14})$. The count for some nonsolvable orders uses the simple groups with a cyclic Sylow subgroup in Leon's theorem~\cite{Leon72}. Six of the bounds use odd Fitting subgroups or Sylow $3$-subgroups as detailed in \path{blueprint/assets/odd_parts_16384.md}.
+\end{proof}
+
+% ===========================================================================
+\section{Odd orders}\label{sec:odd}
+
+\begin{lemma}\label[lemma]{lem:sylow-cosets}
+Let a Sylow $p$-subgroup $P$ of $Q$ have order $p^j$ and index $h$. There are at most $\lfloor h/w\rfloor$ irreducible $\mathbf F_p Q$-modules of dimension $w$ up to isomorphism. For each action there are at most $p^{w\binom{j+1}{2}}$ extension classes with this kernel and quotient.
+\end{lemma}
+
+\begin{proof}
+A nonzero $P$-fixed vector generates the irreducible module under $Q$. Thus every such module is a composition factor of the permutation module on $Q/P$, which has dimension $h$. Restriction on second cohomology is injective since $p\nmid h$~\cite{Brown82}. A polycyclic presentation of $P$ on $j$ generators needs at most $\binom{j+1}{2}$ relators. Their values on lifts determine the restricted extension, with at most $p^w$ choices per relator.
+\end{proof}
+
+\begin{proposition}\label[proposition]{prop:odd}
+For $m\ge3$,
+\[
+ \sum_{\substack{1\le n\le2^m\\n\ \mathrm{odd}}}g(n)<g(2^m).
+\]
+The odd-order sum equals $g(2^m)$ for $m=0,1,2$.
+\end{proposition}
+The programs \path{blueprint/base_and_odd.py} and \path{blueprint/assets/odd_order_comparison.py} evaluate the bounds through $m=20$ and from $m=21$, respectively. The arguments are given in \path{blueprint/base_and_odd.md} and \path{blueprint/assets/odd_order_comparison.md}. Lean's \leanid{erdos_1160_of_not_eight_or_twelve_dvd} gives the weak pointwise comparison for $1\le n\le2^m$ at every odd~$n$.
+
+\begin{proof}
+All groups of odd order are solvable by Feit and Thompson~\cite{FT63}. Fix a minimal normal subgroup $V\cong C_p^w$ in a group of order $n$, where $p^e\parallel n$. For the quotient $Q$ apply \cref{lem:sylow-cosets} with $j=e-w$ and $h=n/p^e$. An upper bound for a missing mixed odd order is the sum over $p,w$ of these factors times the bound for the quotient. At prime powers the program uses the minimum of the central order-$p$ extension count and the rank estimate
+\[
+ g(p^e)\le\sum_{d=1}^{e}p^{ed(e-d)/2}\le e p^{e^3/8}.
+\]
+For the latter, a successive central order-$p$ extension preserving Frattini rank $d$ has at most $p^{\binom{d+1}{2}+d(j-d)}$ choices over a quotient of order $p^j$. Summing the exponents for $d\le j<e$ gives $ed(e-d)/2$. The program bounds each of the $524{,}288$ odd orders below $2^{20}$ in increasing order, taking the sum of the two exact data columns when available, and compares the partial totals with the endpoint counts or the ceiling of $H_m$. At $m=2$ both smaller odd orders have one group.
+
+For the remaining exponents the proof uses a different bound on the action. With $V\cong C_p^r$, let the quotient have $p$-valuation $a$ and let $z$ be the sum of its other prime valuations. Fix a generating tuple in each Sylow subgroup of the quotient. The union generates the quotient. Count the $p$-generator images in a fixed Sylow $p$-subgroup of $\mathrm{GL}(r,p)$ and the other images in the full linear group. Adding the cohomology bound gives a total exponent in base $p$ of
+\[
+ E(r,a,z)=\tfrac12 ar(a+r)+r^2z.
+\]
+Set $L=84/53<\log_2 3$, $M=58/25<\log_2 5$,
+$U=v_3(n)\log_2 3$ and $V_0=\log_2(n/3^{v_3(n)})$. The induction gives
+\[
+ \log_2 g(n)\le
+ G(U,V_0)=\frac{U^3}{6L^2}+\frac{V_0^3+9UV_0^2}{6M^2}+\frac32(U+V_0).
+\]
+Indeed for a $3$-extension of bit size $x$, the excess of the cubic increment over its cost is at least $x(x/L-3V_0/M)^2/6$. For $p\ge5$, the cubic term in $V_0$ covers the non-$3$ cost with margin at least $x^3/(24M^2)$, and the cross term covers the $3$-cost by $3L\ge2M$. The linear increment pays for summing the possible kernels, since $\sum_{p\text{ odd},\ r\ge1}p^{-3r/2}\le4/(3\sqrt3-1)<1$.
+
+For $m\ge27$ and orders with at least two distinct prime divisors, put $s=V_0/(U+V_0)$ and
+\[
+ P(s)=\frac{(1-s)^3}{6L^2}+\frac{s^3+9(1-s)s^2}{6M^2}.
+\]
+On $[0,1/5]$ the cubic $P$ decreases, and $s\ge M/m$. On $[1/5,1]$ the program checks the bound $P(s)\le106119869/1978032000$ by computing four Bernstein coefficients on each of eight subintervals of length $1/10$. It also checks monotonicity on the first interval. The two bounds on the cubic term, $m^3P(M/m)$ and $106119869m^3/1978032000$, give $G(U,V_0)<J(m)-m-2$. The program verifies the inequalities at the endpoint and the increase of the margins by polynomial inequalities with rational coefficients. There are at most $2^m$ orders, so this part of the sum is below $2^{J(m)-2}$.
+
+For $21\le m\le26$ and mixed odd orders coprime to $3$, the bound $m^3/(6M^2)+3m/2$ gives a contribution below $2^{J(m)-3}$. For mixed odd orders divisible by $3$, enumerate exponent tuples $(e_i)$ of distinct primes whose logarithms are bounded below by $\ell_i=\lfloor1000\log_2 p_i^*\rfloor/1000$, where $p_i^*$ is the $i$th odd prime. The program computes the floors by bit lengths of $(p_i^*)^{1000}$. A tuple is feasible for the enlarged calculation when $\sum e_i\ell_i\le m$. Fix the first logarithm at $\ell_1+1/1000$ and enlarge the remaining feasible region to
+\[
+ x_i\ge\ell_i\ (i\ge2),\qquad
+ \sum_{i\ge2} e_i(x_i-\ell_i)\le m-\sum_i e_i\ell_i.
+\]
+The recurrence with exponent $E$ and prime-power rank terminal values is convex and coordinatewise nondecreasing in the $x_i$. At each vertex concentrating the available increase on one coordinate, the program rounds the bit exponents upwards and evaluates the integer recurrence. Its maximum times $2^{m+3}$ is below the designated Higman lower bound. The two finite-range mixed-order contributions together thus cost less than one quarter of $g(2^m)$.
+
+Finally, the number of odd prime powers with exponent at least two is at most $(m/L)2^{m/2}$. The rank estimate bounds the logarithm of their contribution by $m^3/(8L^2)+m/2+m/L$, which is below $J(m)-2$ for all $m\ge21$. The primes and the trivial group contribute at most $2^m<2^{J(m)-2}$. The three contributions give the asserted strict inequality. Since each individual order is counted in just one contribution, for $m\ge27$ every odd order below $2^m$ also satisfies $g(n)\le g(2^m)/4$.
+\end{proof}
+
+
+\section{Upper bounds for 2-groups}\label{sec:two-groups}
+
+The finite comparisons use upper bounds on the number of possible Sylow
+subgroups or normal 2-cores. We count these kernels using Sims presentations
+as refined by Li and Qiao. All references to Li and Qiao in the proof are to
+version~3 of their preprint~\cite{LQ26}.
+
+For a nonabelian group $P$ of order $2^n$, let $d=\dim P/\Phi(P)$ and
+write $L_i=\gamma_i(P)/\gamma_{i+1}(P)$. A Sims core is a smallest set
+of elements of $P$ whose pairwise commutators have images generating $L_2$.
+Its size $s$ is the Sims rank. Let $C_{\mathrm{core}}$ be the subgroup of
+$L_1$ generated by the images of the core elements. Set
+\[
+ u=\log_2|\gamma_2(P)|,\qquad
+ t=\log_2|\gamma_3(P)|,\qquad v=u-t,\qquad
+ r=d(\gamma_2(P)/\gamma_3(P)).
+\]
+Here $d(-)$ is the minimal number of generators. The presentation is
+strictly nonsaturated, saturated or at the binary endpoint according as
+$r<\binom{s-1}{2}$, $r>\binom{s-1}{2}$ or $r=\binom{s-1}{2}$. Put
+$\delta=n-d-u$, $e=v-r$, $L=\binom d2$, $O=\binom{d-s}{2}$ and
+$\ell=su-O$. A breadth $b_i$ measures the largest logarithmic image size
+of an adjoint map from layer $i$ to layer $i+1$ under a core element.
+Write $B=\sum_{i\ge2}b_i$.
+
+\subsection{Presentation inputs}
+
+\begin{proposition}[Presentation estimates]\label[proposition]{prop:lq-inputs}
+The presentation counts use the following inequalities and recovery rules from Li and Qiao and the explicit refinements below.
+\begin{enumerate}[label=\textup{LQ\arabic*.},leftmargin=*]
+\item Lemma~6.1 gives $0\le e\le\binom\delta2$.
+\item The joint array estimate (87) in the proof of Theorem~6.3
+and the power-word estimate (47) give the following bound at fixed
+Sims data and breadth sequence.
+\[
+ E_0+X,\qquad
+ E_0=\binom{d+1}{2}u-r^2-e+\binom t2+(d-1)\delta .
+\]
+Here we discard the nonpositive $\Delta_2$ of (86). The first two power-word
+terms cost at most $du+(d-1)\delta$ and $rt+(r-1)e$. A deeper layer of
+logarithmic size $s_i$ with later total $m_{i+1}$ costs at most
+$s_i m_{i+1}+\binom{s_i}{2}$. The initial commutator term costs $(L-r)u$.
+\item Equation (78) gives $X=0$ when $t=0$. For $t>0$, refining
+the layer-pair bound of Lemma~6.2 in (78) and retaining the breadth
+range from (80) gives
+\[
+ X\le s\min\{C,su(B-1)\}+\ell B,\qquad
+ C=\frac{u^2-v^2-3t-2v+2}{2},\qquad
+ \lceil t/s\rceil\le B\le t.
+\]
+\item Optimizing the multiplicity count of Propositions~13.1 and 13.2
+and Remark~6.4 as in C1 gives a saving of
+\[
+ D=\bigl((d-s-\delta)_+^2-(2d-s-sr)_+^2/4\bigr)_+
+\]
+bits, where $x_+=\max(0,x)$, with an allowance of fewer than four bits.
+Proposition~13.1
+applies to every nonabelian group. The affine constraints in
+Proposition~13.2 number $s(\dim K)r$, where $K$ centralizes the core
+in the leading alternating map.
+\item Proposition~2.4 selects $\sum_{k=1}^s(r-d_{k-1})$
+weight-two relations, where $d_i$ is the dimension spanned by brackets
+of the first $i$ core generators in $L_2/2L_2$ and $d_0=0$. The bound in
+Proposition~5.10 uses a coarser count. Our positive-excess count uses the
+selected list after the graded bracket and the earlier excesses are fixed,
+as in C1. The number of selected relations is at most
+\[
+ \Sigma(s,r)=
+ \sum_{k=1}^s\left[r-\max\left\{0,k-2,
+       \binom{k-1}{2}-\binom s2+r\right\}\right].
+\]
+\item The individual layer terms in (55) and (78) bound the cost
+of a deeper transition by
+\[
+ sx(R-y)+b\bigl(s(x+y-b+1)-O\bigr).
+\]
+Here $x$ is the current size, $R$ the later total and $y$ the next
+size, all logarithmic. Section~4 and (51) give the ranges
+$1\le y\le\min(R,sx)$ and $\lceil y/s\rceil\le b\le\min(x,y)$.
+\item The defining wedges have prescribed target-basis images, so the
+dual image determines the normalized leading alternating map. Our
+Gaussian count of these normalized maps, using Lemma~2.7(i), gives an
+upper exponent of $r(L-r)+2$ for its choices. This count supplies the
+leading-map term in equation (54) of Remark~4.4, which takes the smaller
+of the conditional count of full second-layer brackets from
+Proposition~4.3, with saving $Ob_2$, and the count obtained by lifting
+leading maps.
+\item Lemmas~8.2 and 2.7(ii) supply the isotropy and form counts
+for the fixed-width map estimate. The explicit choices below follow
+from \cref{prop:binary-refinements}.
+In strict nonsaturation put $h_0=s-1$ and $\nu=\binom{h_0}{2}-r>0$.
+The dual image contains at least $q$ independent forms of rank at most $2A$.
+For $\nu=1,2,3$ take $q=h_0-4,h_0-2,h_0-1$, respectively, and
+$A=h_0-2$. For $\nu\ge4$ take $q=h_0-1$ and the least $A\ge1$
+with $(A+1)(2h_0-A-2)/2\ge r+4$. The number of choices for each
+form is at most $2^M$, where $M=L$ for $A>d/2$ and otherwise
+$M=\min\{L,A(2d-2A-1)+5\}$.
+\item Section~2.3 gives homogeneous recovery by Jacobi. Once the
+leading bracket with the core is fixed at weight one, the leading
+values of the selected weight-two brackets determine the full
+bracket $L_2\times C_{\mathrm{core}}\to L_3$. Lemma~5.7 gives
+the positive-excess version.
+\item For a layer of logarithmic size $x$, the same-layer term in
+Theorem~3.1, equation (47), saves at least
+$\binom x2-\lfloor(x-1)^2/4\rfloor$ bits from the $\binom x2$
+same-layer power allowance. For elementary layers it saves all
+$\binom x2$ bits. Proposition~2.5 and equation (81) allow a total
+of $(2n+2)\log_2 n+4n-1$ bits for the Sims data and breadth
+sequence. Proposition~2.4 gives presentation determinacy.
+\end{enumerate}
+\end{proposition}
+
+The sources and their application to the binary profiles are given in
+\path{blueprint/two_group_counts.md} and
+\path{blueprint/tail_presentation.md}. In LQ2 the deeper power terms
+sum to $\binom t2$, and $-ru+rt+(r-1)e=-r^2-e$. The layer
+estimates in LQ3 and LQ6 are derived in
+\path{blueprint/finite_binary_tables.md}. In LQ5 the
+partial bracket-span dimension is at least $k-2$ by strict growth
+after the first core generator. It is also at least
+$r-(\binom s2-\binom{k-1}2)$ because the remaining wedges must
+complete the span.
+
+\begin{proposition}[Refinements for binary presentations]\label[proposition]{prop:binary-refinements}
+\begin{enumerate}[label=\textup{C\arabic*.},leftmargin=*]
+\item The multiplicity and selected-relation savings of LQ4 and LQ5
+remain valid with the breadth and depth refinements in LQ6.
+\item For the dimension gaps $\nu=1,2,3$ in LQ8, there are at least
+$h_0-4,h_0-2,h_0-1$ independent forms of rank at most $2(h_0-2)$,
+respectively.
+\item With $x=2^{h_0}$, a form of rank at least four vanishes on
+at most a fraction $24/x^2$ of the $h_0$-spaces in the fixed-width map count.
+\item The constant in the form count from Lemma~2.7(ii) and
+equation (43) satisfies $2\pi_\infty(2)^{-2}\le2048/81<32$,
+giving the five bits in $M$ of LQ8.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For C1, fix the core-to-core leading entries. If $k=\dim K$ and
+$z$ is the dimension of the elementary outside summand, specifying
+$K$ costs at most $k(d-k)+2$ bits and fixes $skr$ core-to-outside
+leading coefficients. Outside basis changes yield at least
+$2^{z^2-zk-2}$ arrays per group. Since
+$(d-s-\delta)_+\le z\le d-s$, maximizing
+$k(d+z-sr)-k^2$ over $k\ge0$ gives the stated bound with the
+four-bit allowance. Counting the arrays without the multiplicity
+correction gives the nonnegative saving $D$. The
+breadth restrictions confine outside-to-outside values to cosets of
+adjoint kernels. The
+selected-relation saving uses higher coefficients after the graded
+bracket is fixed. At a given positive excess, compare two
+realizations with equal power arrays and equal commutator
+coefficients at all smaller excesses. Also fix the core-to-core
+and selected weight-two coefficients at the current excess.
+Theorem~5.6 gives the adjoint cocycle identity for the current
+discrepancy by Jacobi in the paired filtered group. Lemma~5.7 then recovers
+the omitted weight-two rows against the $k$-th core generator
+from the earlier rows. This
+ordering permits the three savings on disjoint sets of coordinates.
+
+For C2 and C3, write $V=P/\Phi(P)$, put $x=2^{h_0}$ and let $A_0$
+be the dual image of the normalized leading map. In strict nonsaturation $h_0\ge4$
+since $h_0\le r<\binom{h_0}{2}$. Minimality of the core implies
+that every $h_0$-space is
+isotropic for some nonzero form in $A_0$. A form of rank $2j$
+covers a fraction at most $3\cdot2^{-\kappa(j)}$ for $j<h_0-1$,
+where $\kappa(j)=jh_0-j(j+1)/2$. This follows by passing to the
+symplectic quotient and counting its $\prod_{i=1}^j(2^i+1)$
+Lagrangians, whose inverse images each contain at most a
+$2^{-jh_0}$ fraction. The fraction for $j\ge h_0-1$ is at most
+$(43/25)2^{-\binom{h_0}{2}}$ by Li and Qiao's Lemma~8.2,
+equation (96), and the bound $\gamma_2<43/25$.
+Thus a rank-two form covers at most $3/x$ and all higher ranks
+cover at most $3\cdot2^{-(2h_0-3)}=24/x^2$.
+
+For the three gaps, forms above the cutoff together cover at most
+$(43/25)2^{-\nu}$. If the low forms span a space of dimension
+less than $q$, they cover less than $3\cdot2^{q-1-h_0}$. For the
+three asserted $q$ the two fractions sum to less than one,
+giving the explicit lower bounds for the span dimension. Li and
+Qiao's Proposition~9.2 gives the coarser guarantee $h_0-O(1)$ with an
+unspecified constant. The case $q=0$ holds
+without this comparison. For $\nu\ge4$ the
+choice of $A$ gives high-rank coverage at most $3/16$, and
+the low-rank coverage would be less than $3/4$ if the span had
+dimension below $h_0-1$. After choosing the $q$ low forms, the
+Gaussian completion factor uses at most $(r-q)(L-r)+2$ bits.
+
+For C4, the product
+$\pi_\infty(2)=\prod_{i\ge1}(1-2^{-i})$ is at least
+$(1/2)(3/4)(1-\sum_{i\ge3}2^{-i})=9/32$.
+\end{proof}
+
+C1 is proved in \path{blueprint/tail_presentation.md},
+\path{blueprint/finite_binary_tables.md} and
+\path{blueprint/fixed_rank_tables.md}. The homogeneous recovery in
+LQ9 is also proved in \path{blueprint/assets/cumulative_dyadic_49.md}
+and used in the joint leading-bracket count in
+\path{blueprint/assets/elementary_layer_refinements.md}.
+The incidence bounds for C2--C4 are detailed in
+\path{blueprint/binary_leading_map_bounds.md}. The fixed-width estimate
+for the unbounded range is given in
+\path{blueprint/assets/low_rank_strict_nonsaturation.md}.
+
+For $2h_0-r\ge13$, the same incidence estimates give an
+$h_0$-dimensional subspace of forms sharing an exterior factor.
+Count pairs of disjoint rank-two support planes by their rank-four
+sum. The count gives a family of rank-two forms whose supports
+contain a common line, with the forms outside that family covering
+less than one quarter of the $h_0$-spaces. If the supports of the family
+spanned at most $h_0$ dimensions, they would lie in an $h_0$-space of
+$V^*$. The annihilators of its complements make up at least one quarter
+of the Grassmannian, and the forms in the family are nonisotropic on
+all of them. This contradicts the covering condition. The count and its
+variants for smaller $2h_0-r$ are given in
+\path{blueprint/binary_leading_map_bounds.md},
+\path{blueprint/fixed_rank_tables.md} and
+\path{blueprint/assets/elementary_layer_refinements.md}.
+
+\subsection{Finite upper-bound tables}
+
+\begin{proposition}[Finite kernel bounds]\label[proposition]{prop:kernel-tables}
+The 318 ordinary entries for $19\le n\le336$ and 122
+map-refined entries for $19\le n\le140$ each give
+$g(2^n)^4\le 2^U$, where $U$ is the stored integer. At fixed
+Frattini rank $d$, the 4,661 tower entries for $20\le n\le98$
+and 1,845 defining-commutator entries for $19\le n\le63$
+give $g_d(2^n)^4\le2^U$, where $g_d$ counts the classes of that rank.
+\end{proposition}
+
+\begin{proof}
+Each admissible profile satisfies
+\[
+ 2\le s\le d<n,\qquad
+ \max\{s-1,v-\tbinom\delta2\}\le r\le\min\{\tbinom s2,v\},
+ \qquad 0\le t\le u.
+\]
+For the ordinary table, minimize the available bounds for the
+profile in units of a quarter bit. The coarse bound is four
+times the sum of $E_0+X-D$ and the recording allowance in bits. The piecewise
+affine function of $B$ is maximized at an endpoint or one
+of the two integers next to $1+C/(su)$. The depth bound when
+$n\le140$ uses LQ6 at each step and replaces $sx$ by
+$\Sigma(s,r)$ in the first remote term and $x$ by $r$ in
+the first breadth coefficient. The rank bound is
+$2^{nd(n-d)/2}$, obtained by successive central extensions
+of order two in the Frattini subgroup. In strict nonsaturation
+the map branch starts with $(r-q)(L-r)+qM+2$ bits and adds
+\[
+ (L+\Sigma(s,r))w+\frac{sw^2+n^2-d^2}{2},\qquad w=n-d-r .
+\]
+These are the lifted first-layer and selected weight-two rows,
+the remote core rows, and the powers. For $n\le140$ the initial
+map cost may also use $r(L-r)+2$.
+
+Let $r_{\min}=\max\{s-1,v-\binom\delta2\}$ and
+$r_{\max}=\min\{v,\binom s2\}$. The profile recording allowance
+in bits is
+\begin{align*}
+ &\min\{d+\delta-1,\delta\lceil\log_2(d+\delta)\rceil\}\\
+ &\quad+\min\{v-1,\min(v-r_{\min},\tbinom\delta2)\lceil\log_2 v\rceil\}\\
+ &\quad+\min\{r_{\max}-1,(s-2)\lceil\log_2 r_{\max}\rceil\}
+       +r_{\max}\lceil\log_2(s-1)\rceil\\
+ &\quad+\mathbf{1}_{t>0}\bigl(3t-2
+       +t\lceil\log_2(s\max(t,r_{\max}))\rceil\bigr)
+       +7\lceil\log_2(n+1)\rceil+4 .
+\end{align*}
+The first two terms encode the relative orders. The next two
+encode the positive flag increments and defining pairs.
+The last line covers deeper layers and breadths, seven profile
+dimensions, and the multiplicity constant. In the refined adjacent
+calculation the dimension allowance at fixed rank is
+$\lceil\log_2 P(n,d)\rceil$, where $P(n,d)$ counts feasible
+$(u,s,t,r)$ weighted by $(\min\{\delta,d-s\}+1)(d-s+1)$.
+The allowances account for the sum over the recorded choices.
+For the scalar bounds the elementary rank estimate budgets
+$\lceil\log_2(n+1)\rceil$ bits for its rank sum. It covers the
+abelian counts in an unused slot. One additional bit combines
+the elementary and presentation bounds. At fixed $(d,u,s)$
+the search can skip a depth interval using the coarse breadth
+estimate or a prefix maximum of the leading-map bound in strict
+nonsaturation. At fixed $v$, the raw exponent decreases with $r$
+because $-r^2+r-v-D$ decreases and the same recording allowance
+applies throughout the rank interval.
+
+The map-refined table uses the incidence strata of C2, the
+common-factor subspace for $2h_0-r\ge13$ and the rank-two
+tuple bound $d^2+(r-h_0)(L-r)+2$ at $s=d$. For
+$s=d$, $r=d-1$ and $d\ge8$, it also uses $d$ bits since the
+leading dual image consists entirely of forms with a common
+factor. A leading-map bound of $N_2$ bits changes the
+first-depth exponent by $\min\{0,N_2-r(L-r)+Ob_2\}$.
+For $t=0$ take $b_2=0$.
+This branch uses the full multiplicity allowance before any
+$D$ deduction and is minimized with the breadth branch
+using $D$.
+
+At fixed rank the depth calculation uses the specified
+defining commutators to fix at least $a_0$ rows. Take $a_0=y$
+when the next layer of size $y$ is elementary and $a_0=1$
+otherwise. The remote cost is at most $(F-a_0)(R-y)$, with
+$F=\Sigma(s,r)$ at the first transition and $F=sx$ later.
+At the first transition the ordinary defining-commutator count
+caps the immediate bracket contribution by $(sr-a_0)y$,
+and the adjacent calculation uses $(\Sigma(s,r)-a_0)y$.
+Later transitions use $(sx-a_0)y$. The LQ10 power saving is
+deducted once in each layer of weight at least three, including
+the terminal layer. The powers of weight two are already counted
+by the separate term in LQ2.
+
+For $\delta\le1$ all layers past the first are elementary.
+All but at most one cyclic factor of the abelianization have
+exponent two. Brackets of distinct factors are killed by two,
+and brackets within any one cyclic factor are zero. The
+resulting degree-two brackets generate the later layers by iteration.
+The adjacent calculation for $47\le n\le67$ includes the binomial
+cost of choosing the defining positions at each transition.
+When $\delta=0$, the abelianization is elementary abelian. The
+graded bracket and the first-layer squares determine the higher
+squares into their adjacent layers by the commutator identity for
+a square, as proved in \path{blueprint/assets/elementary_layer_refinements.md}.
+This saves $xy$ bits, with $r$ in place of $x$ at the first transition.
+For elementary layers the calculation sums the transition terms.
+It scales by the largest term, rounds each scaled contribution up
+to a multiple of $2^{-28}$ and takes the whole-bit ceiling of the
+resulting logarithmic bound at each recursive state. The common-factor
+branch with $\delta=0$ uses the cutoffs $2h_0-r\ge8$ at $d=s$,
+$2h_0-r\ge9$ at $s<d\le s+2$, and $2h_0-r\ge10$ at $d>s+2$.
+The rank calculation for $68\le n\le91$ uses the defining-row
+and power savings with the coarser recording allowance and a
+maximum over transitions. The same presentation bounds supply the
+weighted kernel estimates below.
+\end{proof}
+
+The scalar generators \path{blueprint/assets/unweighted_finite_kernels.cpp}
+and \path{blueprint/assets/map_depth_finite_kernels.cpp} compute the
+entries in \path{blueprint/assets/unweighted_finite_kernels.tsv} and
+\path{blueprint/assets/unweighted_map_depth_finite_kernels.tsv}, respectively.
+The fixed-rank tables and their recurrences are described in
+\path{blueprint/fixed_rank_tables.md}. The generators are
+\path{blueprint/assets/equivariant_tower_rank_dp.cpp} and
+\path{blueprint/assets/ordinary_depth_defined_rank_bounds.cpp}.
+The adjacent generator is \path{blueprint/assets/adjacent_joint_metadata.cpp}.
+The separate fixed-rank comparison for mixed orders uses
+\path{blueprint/mixed_order_rank_counts.md} and
+\path{blueprint/mixed_rank_generator.cpp}.
+
+\subsection{Two estimates for low ranks and one for high ranks}
+
+The following estimates supply the binary group counts used in
+\cref{sec:finite-large,sec:large}. Write $g_d(2^n)$ for the number of
+isomorphism classes of rank $d$ at order $2^n$. For a group $P$ in
+this count put $W(P)=2^{d^2/2+d(n-d)+13}$.
+
+\begin{proposition}[Low ranks]\label[proposition]{prop:low-ranks}
+Let $n\ge265$. Among the nonabelian groups $P$ of order $2^n$ with
+$d\le5n/8$, the strictly nonsaturated classes satisfy
+\[
+ \sum_{[P]\ \mathrm{strictly\ nonsaturated}}W(P)\le 2^{J(n+3)-n}.
+\]
+The number of saturated and binary-endpoint classes together is at most
+$2^{2n^3/27-4n^2/9-1}$.
+\end{proposition}
+
+For the first estimate, \path{blueprint/assets/low_rank_strict_nonsaturation.md}
+applies the presentation bounds above with the weight included before
+summing over the presentation data. For the second,
+\path{blueprint/assets/low_rank_saturated.md} treats
+$r\ge\binom{s-1}{2}$ by the finite profiles through $n=528$ and by
+inequalities in the normalized ranks thereafter. In particular, for
+\emph{all} classes of rank at most $5n/8$ the weighted sum is at most
+$3\cdot2^{J(n+3)-n}$. Indeed, $W(P)\le2^{55n^2/128+13}$ in this range.
+Multiplying this by either the second bound or the abelian bound $2^n$
+gives at most $2^{J(n+3)-n}$, as one sees by expanding at $n=265$.
+
+\begin{lemma}[Central Frattini extensions]\label[lemma]{lem:frattini-weight}
+Fix $a,d$ and $b\ge1$. Put $D=d(d+1)/2$ and $w=a-d$. If
+$D\ge 2w+b$, then
+\[
+ \sum_{[P]}\frac{2^{b(D-2w-b)}}{|A_P|}\le g_d(2^{a+b}),
+\]
+where the sum is over groups of order $2^a$ and rank $d$, and $A_P$
+is the image of $\operatorname{Aut}(P)$ on $V=P/\Phi(P)$.
+\end{lemma}
+
+\begin{proof}
+Put $w_0=\dim\operatorname{Hom}(\Phi(P),\mathbb F_2)^P$ and
+$z=\dim (Z(P)\cap\Phi(P))[2]$, where $[2]$ denotes the elements
+of square one. Both dimensions are at most $w$. Inflation is an
+isomorphism in degree one. The five-term sequence therefore gives
+an image of dimension $D-w_0$ in degree two, since
+$\dim H^2(V,\mathbb F_2)=D$.
+
+A basis of a $b$-space in that image specifies a central extension
+$E$ with marked kernel $B=C_2^b$. The coordinate classes are
+independent, so transgression is injective and every homomorphism
+$E\to C_2$ kills $B$. Thus $B\le\Phi(E)$ and $E$ has rank $d$.
+Changing the basis preserves the space, and the action on the
+inflated classes factors through $A_P$. Hence there are at least
+$\gauss{D-w_0}{b}_2/|A_P|$ marked types above $P$.
+
+The map $(Z(E)\cap\Phi(E))[2]\to (Z(P)\cap\Phi(P))[2]$ has
+kernel $B$. At most $\gauss{z+b}{b}_2$ marks are possible on $E$.
+Weight each marked type by the reciprocal of this bound for its
+quotient. Even across different quotients the weights on $E$ sum to
+at most one, since the mark determines the quotient and each bound
+dominates the total number of marks on $E$. Finally the Gaussian
+product formula gives
+\[
+ \frac{\gauss{D-w_0}{b}_2}{\gauss{z+b}{b}_2}
+ \ge 2^{b(D-w_0-z-b)}\ge 2^{b(D-2w-b)}.
+\]
+See also \path{blueprint/assets/frattini_extension_comparison.md}.
+\end{proof}
+
+\section{The four dyadic intervals from exponent 15 to 18}\label{sec:small}
+
+For each new interval it suffices to bound the orders strictly between consecutive powers of two. The bounds for the remaining orders follow from the preceding interval and the monotonicity of $g(2^m)$.
+
+\begin{proposition}[The first four order screens]\label[proposition]{prop:small-screens}
+For $m=15,16,17,18$ and $2^{m-1}<n<2^m$, one has
+\[
+ g(n)\le \frac{c_m}{10000}H(d_m,m-d_m),
+ \qquad (c_{15},c_{16},c_{17},c_{18})=(4795,4510,3009,6850),
+\]
+where $(d_{15},d_{16},d_{17},d_{18})=(9,10,11,11)$.
+\end{proposition}
+The order induction is proved in \path{blueprint/small_cases.md} and evaluated in \path{blueprint/small_cases_screen.py}. The binary and odd-part-three bounds used by the screen are given in \path{blueprint/pointwise_intervals_15_18.md} and \path{blueprint/small_cases_check.py}.
+
+\begin{proof}
+For a group with nontrivial solvable radical, choose a minimal normal subgroup of order $p^w$ in that radical and an irreducible action of the quotient $J$ on it. Apply \cref{lem:sylow-cosets} to $J$ to count the actions and extensions. A nonsolvable group counted in this way has nonsolvable quotient. For the radical-free groups, the screen counts possible socles from the simple-group catalogue and bounds the number of subgroups of each outer automorphism group by generating tuples. The initial data include the known counts in Horn's table and use the two-prime theorem to set nonsolvable counts to zero at orders supported on two primes. \cite{Breuer,Horn,Brown82}
+
+At an order where the general bound is too large, the screen takes the smaller bound given by the prime-cofactor or odd Fitting subgroup calculation. For odd part three it uses the separate normal Sylow and $S_3$ extension counts. These depend on the binary rank array, including the lower central layer recurrence at order $2^{16}$ and rank seven. At $147456$ and $245760$ the remaining solvable count uses the possible linear characters of the odd Fitting subgroup on the binary Frattini quotient. At odd part $15$ a separate count bounds extensions over a binary kernel with quotient $A_5$ or $S_5$.
+
+The screen factors the $2^{m-1}-1$ orders in each open interval. It takes the maximum integer upper bound and compares it with the stated rational Higman bound by cross-multiplication. The maximizing orders for the computed upper bounds, in order of $m$, are $26624,49152,98304,221184$. Rounding the four quotients up to multiples of $1/10000$ gives the stated $c_m$.
+\end{proof}
+
+\section{Chief factors and exceptional orders from exponent 19 to 32}\label{sec:middle}
+
+Write $n=2^a h$ with $a\ge1$ and $h>1$ odd. For a given $h$ and $m$ the largest eligible order has $a=m-\lceil\log_2 h\rceil$. We work at that order whenever $a\ge1$. Pure powers of two and odd orders are covered by the preceding reductions.
+
+\subsection{The chief-factor recurrence}
+
+\begin{proposition}[Chief-factor screen]\label[proposition]{prop:chief-screen}
+For $19\le m\le32$ and $2^{m-1}<n<2^m$, the numerical chief-factor upper bound for $\gs(n)$ at mixed orders is less than $2^{\lfloor\log_2 H_m\rfloor-1}$ except at 147 orders, all with $h\le31$. At orders $n<2^{29}$ the same numerical bound, multiplied by $1.020201$, bounds $g(n)$.
+\end{proposition}
+The recurrence and terminal quotient count are proved in \path{blueprint/mixed_finite.md}, \path{blueprint/finite_chief_factor_bounds.md} and \path{blueprint/chief_terminals.md}. The programs \path{blueprint/mixed_finite.py} and \path{blueprint/chief_terminals.py} check the 147 exceptions and the factor $1.020201$.
+
+\begin{proof}
+Fix a quotient $Q$, and let its Sylow $p$-subgroup $P$ have order $p^u$ and generator rank $d$. Extend $Q$ by an irreducible $\mathbb F_p Q$-module $V$ of dimension $r$. If the Sylow $p$-subgroup $E$ of the extension has rank $d+s$, then $L=V\cap\Phi(E)$ has dimension $r-s$. The extension restricted to $P$ splits after quotienting by $L$. Indeed, $V/L$ is central and disjoint from the Frattini subgroup of $E/L$, so a complement to its image in the Frattini quotient pulls back to a group complement. Thus the restricted class comes from $H^2(P,L)$. The $P$-module $L$ has a composition series with $r-s$ trivial factors. Using the long exact cohomology sequence and injectivity of restriction from $Q$ to $P$, the transition multiplier is bounded by
+\begin{equation}\label{eq:chief-transition}
+ A(Q,p,r)\,\gauss{r}{s}_p\,p^{(r-s)R(u,d)},
+\end{equation}
+where $R(u,d)$ bounds $\dim H^2(P,\mathbb F_p)$ and $\gauss{r}{s}_p$ is a Gaussian coefficient. For $r>1$ one can take $A(Q,p,r)=\lfloor[Q:P]/r\rfloor$ by the Sylow-coset module argument. For $r=1$ one can take $\prod_{\ell\mid p-1}|Q|_\ell$, with $\ell$ ranging over prime divisors, by counting characters to $\mathbb F_p^\times$. Other Sylow ranks remain fixed in this transition. \cite{Brown82}
+
+The scalar bound $R$ maximizes an upper bound from the Ellis--Wiegold multiplier inequality and universal coefficients over derived order, class, rank of $P/Z(P)$ and rank of $P'/\gamma_3(P)$. The exterior square of the abelianization and the tensor factors bound the numerator. The denominator includes the first Jacobi-image bound of Kalithasan, Mavely and Thomas and the higher Jacobi-image bounds of Rai. \cite{EW99,KMT25,Rai24}
+
+Put $F_{\rm ch}(n,\mathbf d)$ equal to the recurrence starting at $1$ and summing \eqref{eq:chief-transition} with final Sylow ranks $\mathbf d$. The bound on whole exponent patterns uses $R(u,d)\le d(2u+1-d)/2$. The increase of $ud(u-d)/2$ at a step covers the Gaussian and cohomology exponents. Write $e_p=v_p(n)$, $x_p=\log_2p$, $c_2=2$ and $c_p=1$ for odd $p$. A pair of exponent units at different primes contributes at most $\max(x_p/c_q,x_q/c_p)$ to the action cost, since a nontrivial charge at $p=2$ needs a block of size at least two. The total exponent bound is
+\begin{align*}
+ &\sum_p \frac{e_p\lfloor e_p^2/4\rfloor}{2}x_p
+ +\sum_{p<q}e_pe_q\max(x_p/c_q,x_q/c_p)\\
+ &\hspace{2em}+\log_2\!\left(\frac{(\sum_p e_p)!}{\prod_p e_p!}\prod_p D(e_p)\right),
+\end{align*}
+where $D(0)=1$ and $D(e)=\sum_{r=1}^e(r+1)D(e-r)$ counts block sizes and rank gains. The program works in units of $1/1024$ in the logarithmic bound. For each prime-exponent pattern it rounds the baseline prime logarithms down to enclose the feasible logarithms in a simplex. Convexity bounds the expression by its maximum at a vertex, where the varying coordinate is rounded up. For each pattern that reaches the threshold, the program enumerates the actual orders and uses upper logarithms. For each order that still reaches the threshold it sums $F_{\rm ch}(n,\mathbf d)$ over final ranks. The remaining odd parts are
+\[
+\begin{array}{c|l}
+ m & \text{remaining odd parts, with } B=\{3,5,7,9,11,13,15\} \\
+ \hline
+ 19\text{--}24 & B \\
+ 25 & B\cup\{27\} \\
+ 26 & B\cup\{21,25,27\} \\
+ 27 & B\cup\{21,25,27,29,31\} \\
+ 28\text{--}32 & 3,5,7,\ldots,31 .
+\end{array}
+\]
+
+For the all-group bound, successive elementary chief quotients leave a terminal group with trivial solvable radical. If $D$ is its socle, the terminal group embeds between $D$ and $\operatorname{Aut}(D)$. Put $u=|\operatorname{Out}(D)|$, including permutations of identical simple factors. For each possible index $v\mid u$ above $D$ we bound the number of subgroups of order $v$ in $\operatorname{Out}(D)$ by
+\[
+ B(u,v)=
+ \begin{cases}
+ 1 & \text{if }v=1\text{ or }v=u,\\
+ u^{\Omega(v)} & \text{otherwise}.
+ \end{cases}
+\]
+The trivial subgroup and the whole group are unique. In the other cases at most $\Omega(v)$ generators suffice, where $\Omega$ counts prime factors with multiplicity. This gives a bound $R_{\mathrm{term}}(q)$ on the terminal groups of order $q$ from the catalogue~\cite{Breuer}. In $F(q,\mathbf d)$ keep the chains with $r=1$, increasing each Sylow rank before taking any fixed-rank steps at that prime. The remaining action weights give a lower bound $L(q)$ on the numerical recurrence for every feasible $\mathbf d$. For each dyadic interval the program maximizes $R_{\mathrm{term}}(q)/L(q)$. Every elementary chief quotient decreases the dyadic exponent by at least one, so one can add these maxima to bound the nonsolvable contribution relative to $F$. Their rational sum through exponent 29 is
+\[
+ \frac{2363934477936841883}{117026171324389103868}<0.020201.
+\]
+Adding the solvable contribution proves the factor in the proposition.
+\end{proof}
+
+\subsection{Odd part three}
+
+\begin{proposition}[The fourteen orders with odd part three]\label[proposition]{prop:three-early}
+At order $3\cdot2^{m-2}$ for $19\le m\le22$, the groups with a normal Sylow subgroup have counts at most $2^{344},2^{408},2^{485},2^{573}$, respectively. For $23\le m\le28$ this count is at most $g(2^m)/4+H_m/16$. The groups with neither Sylow subgroup normal number less than $H_m/4096$ for $19\le m\le28$.
+
+For $m=29,30,31,32$, the full count is less than $g(2^m)/3$. More precisely it is bounded by $g(2^m)/4+2^{b_m}+2^{c_m}$, with
+\[
+\begin{array}{c|rrrr}
+ m&29&30&31&32\\ \hline
+ b_m&1425&1586&1780&1976\\
+ c_m&1392&1592&1753&1956\\
+ \lfloor\log_2 H_m\rfloor&1442&1611&1792&1982 .
+\end{array}
+\]
+\end{proposition}
+The normal cases are checked in \path{blueprint/exceptions_19_22_cofactors.py} and \path{blueprint/exception_normal_counts.py}, with proofs in \path{blueprint/exceptions_19_22.md} and \path{blueprint/exceptions_23_28.md}. The neither-normal recurrence and a standalone calculation are in \path{blueprint/finite_s3_extensions.md}. The layer calculation for exponents $23$ through $28$ is in \path{blueprint/exception_s3_layers.py}. For the four largest exponents see \path{blueprint/transition_29_32.md}, \path{blueprint/transition_normal.py} and \path{blueprint/transition_s3.py}.
+
+\begin{proof}
+With a normal Sylow subgroup, Schur--Zassenhaus reduces the count to actions for coprime semidirect products. At the first four exponents the count sums the action bounds over binary kernel ranks, using a recurrence from the abelianization through the lower central layers. The Higman floors are $356,422,498,583$. From exponent 23 the calculation charges suitable rank profiles to binary groups at the target order by adjoining a two-dimensional central elementary kernel. The weights count independent extension classes and divide by the maximum number of admissible central marks in the target. The other profiles are counted absolutely by lower central quotients, using the actions on the abelianization to save choices in the first extension step. The relative part is at most a quarter of $g(2^m)$. The rank sums for the absolute part give $H_m/16$ through exponent 28 and the upper exponents $b_m$ at 29 through 32.
+
+With neither Sylow subgroup normal, the action on the three cosets of a Sylow 2-subgroup has image $S_3$ and binary kernel $O_2(G)$. Choose an order-three lift $c$ and a lift $t$ of a transposition with $tct^{-1}=c^{-1}$. Their actions and $t^2$ determine the extension over the kernel. On its Frattini quotient the rotation splits into a fixed space and an $\mathbb F_4$-space, where the reflection is semilinear. The recurrence removes a simple $S_3$-module in the two-torsion of the last lower central subgroup. Inflation from the Frattini quotient and the degree-two cohomology spectral sequence bound the number of ways to restore that module, taking account of the fixed and moving parts of the reflection. Whole elementary layers can also be removed, with a divisor from their module automorphisms. Where a central quotient is counted by invariant subspaces, the submodule formula of Birkhoff~\cite{Birkhoff35} counts each primary component. The recurrence starts from abelian kernels and compares the sum over all profiles with a specified Higman witness. At the four largest exponents there is a separate multiplier bound for small rank of the first commutator layer. The resulting column $c_m$ bounds the neither-normal count.
+
+Adding the two absolute remainders after division by the indicated Higman powers, and adding $1/4$, gives a coefficient at most $17825793/67108864<1/3$ at exponents 29 through 32.
+\end{proof}
+
+\subsection{Prime and composite cofactors}
+
+\begin{proposition}[The other 133 exceptional orders]\label[proposition]{prop:other-exceptions}
+The 83 remaining orders with prime odd part have $g(n)<H_m/2$. The eight exceptional composite orders at $19\le m\le22$ have $\gs(n)<H_m/8$. The other 42 composite orders have $\gs(n)\le3H_m/2^{23}$.
+\end{proposition}
+The first comparison is checked by \path{blueprint/mixed_prime.py}, the second by \path{blueprint/exceptions_19_22_cofactors.py} and the third by \path{blueprint/other_odd_23_32.py}. The prime and late composite counts use the rank table generated by \path{blueprint/other_odd_23_32_ranks.py}.
+
+\begin{proof}
+If the odd part is a prime $p\ge5$, a normal Sylow subgroup again gives a coprime semidirect product. Otherwise the action on the $p$ Sylow 2-cosets has kernel $O_2(G)$ and has solvable primitive image by Burnside's two-prime theorem. An abelian minimal normal subgroup of this image acts regularly, so it has order $p$. Its centralizer in the permutation group is also regular of order $p$. The point stabilizer therefore embeds by conjugation into $\operatorname{Aut}(C_p)$ and is cyclic of order $2^j$ with $2^j\mid p-1$. This gives the quotient $C_p\rtimes C_{2^j}$. A lift of the complement generator to the normalizer of the lifted $C_p$ determines an intertwiner with the $C_p$-action on the binary kernel. The fixed block allows all invertible linear maps, with the square-zero condition on the difference from the identity when $j=1$. The moving block is counted by the centralizer of the semisimple $C_p$-action. The remaining possible automorphism lifts are specified by the images of module generators, and the $2^j$-th power of the lift lies in the $C_p$-fixed subgroup. Summing these bounds over $j$ and the kernel ranks, and adding the two normal cases, gives the integer upper counts. The program checks 126 prime comparisons including the 83 required here. The smallest gap below the half-Higman power is 20 bits at $m=32$ and $p=7$. \cite{Burnside04}
+
+For the eight early composite exceptions the odd parts are $9$ and $15$. In the solvable count, the quotient by the 2-core has a Fitting subgroup of the full odd order. The finite count enumerates the possible quotients and counts the compatible actions and extension classes over each binary kernel. For the 42 later exceptions the odd parts are $9,15,21,25,27$, with multiplicities $10,10,7,7,8$. A proper Fitting subgroup of the solvable quotient is also possible at $21$ and $27$. If $K$ is the output exponent at one of these orders, the sum over quotients and kernel ranks costs at most $2^{K-2}$, and the separate normal odd Hall count costs at most $2^{K-3}$. The program checks the allowances at every order and gives $K\le\lfloor\log_2 H_m\rfloor-20$. The resulting count is at most $3\cdot2^{K-3}$.
+
+The prime and later composite counts use 435 integer upper exponents for the binary kernel counts at each order and rank through order $2^{29}$. For a given abelianization $A$, the class-two seed depends on every cyclic exponent of $A$. After counting those seeds for each type, the recurrence groups them by logarithmic order, rank and second-largest cyclic exponent. The higher-layer estimates depend on $A$ only through these three parameters.
+\end{proof}
+
+\section{Fixed-order comparisons from exponent 33 to 330}\label{sec:finite-large}
+
+For the nonsolvable comparison at $19\le m\le27$, the integer Higman
+exponent is the floor of the base-two logarithm of the largest of the
+five ratios $H(d,m-d)$ with $|d-\lfloor2m/3\rfloor|\le2$.
+The nonsolvable comparison at $28\le m\le330$ and the solvable
+comparison below use $\lfloor J(m)\rfloor$.
+
+\begin{proposition}[Nonsolvable counts]\label[proposition]{prop:nonsolvable-middle}
+For $19\le m\le27$, the nonsolvable count at the largest order below $2^m$ with odd part $15$ or $21$ is at most $2^{-39}g(2^m)$. For $28\le m\le330$ and every $n<2^m$, one has $\gns(n)\le2^{-19}g(2^m)$.
+\end{proposition}
+The bounds are proved in \path{blueprint/nonsolvable_middle.md} and checked by \path{blueprint/nonsolvable_middle.py}, with the quotient census in \path{blueprint/simple_census.py} and \path{blueprint/assets/fixed_radical_quotient.py}.
+
+\begin{proof}
+Fix a Sylow 2-subgroup $S$ and a quotient $Q=G/O_2(G)$. Mark the epimorphism $S\to T$, where $T$ is a chosen Sylow 2-subgroup of $Q$. This specifies the kernel $P$ and the restricted extension, including the $T$-action on $V=P/\Phi(P)$. Any $Q$-module $V$ extending that restriction is a direct summand of the induced module, by averaging over the odd index of $T$. The admissible summands can be counted by their indecomposable multiplicities. The linear centralizer of $T$ bounds the choices within each module type and the Frattini kernel bounds the subsequent outer lifts. The prescribed restriction leaves at most one extension equivalence class for each outer action, by injectivity of restriction on $H^2(Q,Z(P))$. For certain small odd parts a direct count of the generator images over $P$ is smaller. At odd part $15$ or $21$ a nonabelian simple factor uses both odd primes, so the solvable radical is a 2-group and $Q$ has trivial solvable radical. The only such quotients are $A_5,S_5$ at $15$ and $\operatorname{PSL}_2(7),\operatorname{PGL}_2(7)$ at $21$. Their presentations and the counts of odd generator lifts give the early comparison. \cite{Brown82,ATLAS}
+
+For $h<1024$ the program sums over the possible orders of $T$. It first counts the possibilities for $Q/\operatorname{Rad}(Q)$ from its simple socle factors and their outer automorphism groups. It then counts elementary chief-factor extensions in the solvable radical. The census uses $2|\operatorname{Aut}(D)|_2\le |D|_{2'}^{6/5}$ for a nonabelian simple factor $D$. There are at most two such factors and 59 admissible odd parts. For $h\ge1025$, put $b=\lceil\log_2 h\rceil$. The same simple-factor inequality and the odd Fitting action in the radical give $v_2(|Q|)\le\lfloor8b/5-3/2\rfloor$. The bound for these odd parts counts radical-free quotients by simple orders and generating tuples, and adds a uniform potential for the elementary extensions. The quotient-plus-mark exponent is convex in $v_2(|Q|)$ and is maximized at an endpoint of the permitted range. There are no nonsolvable groups with $a<2$, by the odd-order theorem and Burnside's normal-complement theorem. The arithmetic compares the resulting binary rank sums or interval bounds at $m=\max(28,a+b)$. The smallest margins are 19 bits for a small odd part and 28 bits for a large odd part. The small-odd-part calculation includes the specialized fixed-kernel estimates at $h=75,105$. \cite{Breuer,Byott15,Cohn91,FT63,KLST90,GK00}
+\end{proof}
+
+This completes the strict comparisons of \cref{sec:middle}. For a screened order below $2^{29}$, use $1.020201 H_m/2$. At $m=30,31,32$ add $2^{-19}g(2^m)$ to the screened solvable count. Among the exceptional orders only $h=15,21$ permit a nonsolvable group, by the simple-group census. The corresponding nonsolvable allowances added to \cref{prop:other-exceptions} leave the total below $g(2^m)$. For $h=3$, \cref{prop:three-early} already bounds all groups.
+
+\begin{proposition}[Solvable orders with odd part at least five]\label[proposition]{prop:solvable-middle}
+If $33\le m\le330$, $a\ge1$ and $h\ge5$ is odd with $2^a h<2^m$, then $\gs(2^a h)\le5g(2^m)/8$.
+\end{proposition}
+The group counts and budgets appear in \path{blueprint/solvable_mixed_orders_33_330.md} and \path{blueprint/mixed_order_bounds_33_330.md}. The program \path{blueprint/mixed_screens.py} checks the exponents using the binary bounds in \path{blueprint/mixed_order_rank_counts.md} and \path{blueprint/finite_binary_tables.md}.
+
+\begin{proof}
+For $b=\lceil\log_2 h\rceil$ it suffices to use $m=\max(33,a+b)$. The first screen bounds the solvable count by two estimates depending only on $(a,b)$. One adds the costs of choosing elementary chief factors with their Hall actions and Sylow restrictions. The other fixes the Sylow 2-subgroup and the quotient $Q$ by the 2-core. The quotient has an odd Fitting subgroup and its action gives $v_2(|Q|)\le8b/5$. With $\rho=84/53$ and $2^{U_2(a)}$ the upper bound used for $g(2^a)$, the two exponents before integer rounding are
+\begin{align*}
+ &\frac{a^3+b^3/\rho^2}{8}+\frac{a^2}{2}+ab+\frac{b^2}{2\rho}+\frac{9(a+b)}2,\\
+ &U_2(a)+a^2+ab+\frac{3b^3}{5}+4b^2+14b.
+\end{align*}
+The program tests whether the smaller rounded exponent is at most $\lfloor J(m)\rfloor-2$. It compares $53{,}628$ pairs $(a,b)$ through $a+b=330$. The two bounds cover every pair with $b\ge13$. For each pair where both fail, the program checks every odd $h$ with $2^{b-1}<h<2^b$ individually. These pairs contain $37{,}434$ orders.
+
+At a remaining order, the computation first tries the chief-factor potential with the actual prime factorization. Otherwise, for each possible quotient $Q$ and Sylow rank of its 2-part, it compares the marked Sylow estimate, the absolute count over a fixed 2-core, and the available relative counts. For the relative estimate we apply \cref{lem:frattini-weight}. A binary source group $S$ of order $2^a$ and rank $x$ is assigned a weight by adjoining $b$ independent central extension classes. If $A_S$ is the image of $\operatorname{Aut}(S)$ on the Frattini quotient, the weight is at least
+\[
+ \frac{2^{b\left(\binom{x+1}{2}-2(a-x)-b\right)}}{|A_S|}
+\]
+when the parenthesis is nonnegative. The weights sum to at most the number of binary groups at the target rank and order. Using the 2-core as the source raises the shift by $v_2(|Q|)$ and reaches the same target order. These weights give relative bounds on ranks admitting enough independent extensions. The other ranks are counted absolutely with the kernel bounds. The calculation uses an unweighted table and $4{,}680$ fixed-rank rows from the depth and leading-map incidence bounds. The layer recurrence in \path{blueprint/mixed_ranks_direct.py} supplies $187$ supplementary rows, one for each $25\le n\le41$ and $4\le d\le14$. Each such row gives an integer $U$ bounding the count at order $2^n$ and rank $d$ by $2^U$.
+
+The quotient and rank sums cost at most $g(2^m)/4$ each for the relative and absolute contributions. A separate normal odd Hall contribution costs at most $g(2^m)/8$ at the given order. The test checks each numerical allowance at every outstanding order, with census factors for the number of quotients and separate factors for the ranks summed absolutely. These allowances add to $5/8$.
+\end{proof}
+
+\begin{proposition}[Odd part three at intermediate exponents]\label[proposition]{prop:three-middle}
+If $33\le m\le330$ and $n<2^m$ has odd part three, then $g(n)\le g(2^m)/256$.
+\end{proposition}
+The bounds for the reflection lifts and rank sums are proved in \path{blueprint/relative_three.md}. The program \path{blueprint/relative_three.py} computes the finite rank sums and the later scalar comparisons, with output in \path{blueprint/relative_three.log}.
+
+\begin{proof}
+By cancellation it suffices to use $n=3\cdot 2^{m-2}$. For normal Sylow cases a binary Sylow group of rank $d$ gives at most $2^{d+1}$ groups. For the $S_3$ extension the core has size $2^{m-3}$. On a kernel of order $2^u$ and rank $d$, the rotation has a moving space of dimension $2a$ for some $a\ge1$ and a fixed space of dimension $f=d-2a$. If the linear reflection on the fixed space has $j$ Jordan blocks of size two and $2^e$ is the size of the rotation's fixed subgroup on the Frattini subgroup, then each specified linear reflection has at most
+\[
+ 2^{(f-j+1)e+a(u-d)+f-2j}
+\]
+inequivalent lifts with square data. The second image in each Jordan pair is determined by the square. On the moving space, inversion of the rotation determines images of the order-three translates of the chosen generators. Changing the reflection lift by an element centralized by the rotation gives orbits of size at least $2^j$. Summing over the linear reflections and rotations gives the scalar weight $2^{ud-d^2/2+13}$ for a kernel of rank $d$.
+
+For $33\le m\le97$ the program weights the ordinary binary rank tables by the action counts. Where needed it refines the rank bound by counting first-bracket orbits and extending the resulting elementary lower central layers. Write $L$ for the floor of the logarithm of the Higman bound at $d=\lfloor(2m-1)/3\rfloor$. It checks that the sum of the two upper bounds is at most $2^{L-8}$. The minimum certified gap is eight bits at $m=49$. For $98\le m\le330$ the scalar calculation maximizes over ranks and charges a rank sum separately in each Sylow case. The least gaps below $J(m)$ are $66373/27$ bits and $1114/27$ bits, respectively, both at $m=98$. For each exponent it rounds each gap $\gamma$ down and checks that the sum of the two ratios bounded by $2^{-\lfloor\gamma\rfloor}$ is less than $1/256$.
+\end{proof}
+
+At $h\ge5$ the bounds in \cref{prop:nonsolvable-middle,prop:solvable-middle} give $g(2^a h)\le(5/8+2^{-19})g(2^m)<g(2^m)$ for $a\ge1$. The odd-part-three proposition gives the strict comparison at the remaining mixed orders throughout this range. At odd orders, \cref{prop:odd} gives $g(n)\le g(2^m)/4$ for each $n<2^m$ in this range. In particular the solvable bound $5g(2^m)/8$ holds also at $a=0$.
+
+\section{Exponents from 331}\label{sec:large}
+
+For fixed $m$ the estimates in this section sum over all
+orders below $2^m$ in the indicated family. We write $G_m=g(2^m)$.
+
+\begin{proposition}[Five families of orders with nontrivial odd part]\label[proposition]{prop:tail-families}
+For each row and every integer $m$ at least as large as that row's cutoff,
+the total count in that family over orders below $2^m$ is strictly less
+than the indicated fraction of $G_m$.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Odd part and group type & Cutoff used & Fraction of $G_m$\\
+\midrule
+$3$, all & $320$ & $1/8$\\
+$5,7,11,13$, all & $331$ & $1/8$\\
+$9,15$, solvable & $99$ & $1/8$\\
+$15$, nonsolvable & $99$ & $1/4$\\
+At least $17$, all & $328$ & $1/4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{proposition}
+
+The family proofs and their numerical checks are described below.
+The full arithmetic check is \path{blueprint/assets/pointwise_cutoff_331.py},
+with output in \path{blueprint/pointwise_cutoff_331.log}.
+
+\begin{proof}
+\emph{Odd part three.}
+If one of the Sylow subgroups is normal, count over a fixed
+Sylow 2-subgroup. Schur--Zassenhaus gives the two
+semidirect-product counts. If neither is normal, the action
+on the three Sylow 2-subgroups has image $S_3$, and we count
+over its normal 2-group kernel. At exponent $n$ and rank $d$,
+the corresponding extension weights are at most $2^{n+1}$
+and $2^{d^2/2+d(n-d)+13}$. For $n\le264$, the kernel bound
+$(n+1)2^{n^3/8}$ and these weights give a total logarithm
+at most
+\[
+ 264^3/8+264^2/2+33=2334849<J(320)-6.
+\]
+Here $2\cdot265^2<2^{20}$ allows for both cases and the
+sum over exponents and ranks.
+
+For $n\ge265$, the strictly nonsaturated kernels use the
+map and power counts of \cref{sec:two-groups}. For example, in
+the normal cases with $d\le n/2$, the cubic coefficient is at
+most $2/27-5/432$. The errors in the map, lifted relations
+and powers contribute at most $3n^2/2+16n$, $9n^2/16$
+and $n^2/2$. The data contribute at most $n^2/12$ and
+the action at most $n+1$ bits. The gap between $J(n+2)-n$
+and this upper bound, divided by $n^2$, is
+\[
+ \frac{5n}{432}-\frac{41}{16}-\frac1{12}
+ -\frac{56}{3n}-\frac{101}{27n^2}.
+\]
+It increases and equals $197081/561800>1/3$ at $265$, so
+these ranks contribute at most $2^{-n-1}g(2^{n+2})$
+at each $n$. In the neither-normal case, the strictly
+nonsaturated bound with the $S_3$ weight gives at most
+$2^{-n}g(2^{n+3})$ over all ranks. For the normal
+cases with $d>n/2$, the same presentation count with the
+smaller weight saves at least $3n^2/8-n+12$ bits against
+$J(n+3)-n$. This saving exceeds $J(n+3)-J(n+2)+1$,
+so these normal ranks also contribute at most
+$2^{-n-1}g(2^{n+2})$ at each $n$.
+For $n\ge265$, saturated and binary-endpoint kernels with $d\le5n/8$
+use the unweighted exponent $2n^3/27-4n^2/9-1$ from
+\cref{prop:low-ranks} and the weights above.
+The finite saturated comparison checks the profiles
+from $265$ through $528$. For neither-normal kernels with $5n/8\le d\le67n/100$,
+the remaining estimates treat class two and positive depth
+separately for $n>528$ and enumerate the finite profiles
+through $528$. A second finite comparison treats
+$67n/100<d<2(n-d)+5$, which forces $n<500$.
+The resulting geometric terms, including abelian kernels,
+cost at most $9\cdot2^{1-265}G_m$. The relative comparison for $S_3$
+kernels with $d\ge2(n-d)+5$ charges at most $4G_m/63$ in the sum.
+The dedicated argument in \path{blueprint/assets/s3_cofactor_three_weights.md}
+gives the sharper bound $G_m/63$. The remaining normal ranks
+$d>5n/8$ cost less than $G_m/32$. Adding the small-kernel term
+$G_m/64$ gives the first row.
+These estimates are proved in
+\path{blueprint/assets/cofactor_three_cutoff_320.md},
+\path{blueprint/assets/cofactor_three_all_ordinary.md} and
+\path{blueprint/normal_sylow_tail.md}. The programs
+\path{blueprint/assets/cofactor_three_cutoff_320.py} and
+\path{blueprint/assets/s3_intermediate_finite.cpp}
+check the aggregate fraction and the finite intermediate and
+bridge profiles, respectively.
+
+\emph{Prime odd parts.}
+The proof allows every prime $p\ge5$. If one Sylow subgroup
+is normal, the two action counts add to at most $2^{bd+1}$
+for a fixed Sylow 2-subgroup of order $2^n$ and rank $d$,
+with $b=\lceil\log_2 p\rceil$. In the neither-normal case,
+let $P=O_2(G)$ and $2^n=|P|$. Burnside's two-prime
+theorem~\cite{Burnside04} makes $G$ solvable, so $G/P$ has a
+normal subgroup of order $p$.
+A Sylow complement acts faithfully and is cyclic of order
+$2^j$, with $j\ge1$. Here $b=j+\lceil\log_2 p\rceil$.
+The binary simple modules for $C_p$ are indexed by
+Frobenius orbits of characters. The complement permutes the
+isotypic pieces, and finite-field descent makes the module
+type on each nontrivial orbit depend only on its multiplicity.
+Jordan partitions account for the trivial part. This gives
+at most $(d+1)2^d\le2^{2d}$ linear types.
+Writing $A_P$ for the image of $\operatorname{Aut}(P)$ on
+$P/\Phi(P)$, the extension bound is
+\[
+ [\operatorname{GL}(d,2):A_P]\cdot2^{d(n-d)+n+2d}.
+\]
+The exponent accounts for the action of a lifted complement
+generator, its $2^j$-th power and the linear types. An order-$p$
+lift is available by Schur--Zassenhaus and its action has a
+unique lift up to conjugacy in the Frattini kernel.
+
+For $n\le4m/5$, the bound $2^{n^3/8}$ at fixed rank and the
+number of quotient parameters give the total exponent
+$8m^3/125+16m^2/25+32m/5+2<J(m)-5$ from $331$.
+For $n>4m/5$ and $d\le5n/8$, \cref{prop:low-ranks} and its abelian estimate give a total of at most $3\cdot2^{-n+J(n+3)}$ with
+weight $2^{d^2/2+d(n-d)+13}$. The shift from $J(n+3)$ to
+$J(n+b)$ covers the actual weights with $2b$ bits to spare,
+so the quotient and kernel sums cost at most
+$6\sum_{n\ge265}2^{-n}\sum_{b\ge3}2^{-b}G_m$.
+At $d>5n/8$ we apply \cref{lem:frattini-weight}. If $D_0=d(d+1)/2$ and $w=n-d$, each
+kernel supplies weight $2^{b(D_0-2w-b)}/|A_P|$ at order
+$2^{n+b}$. This gain exceeds the mixed multiplier by at
+least $bd$ bits. There are at most $d+1$ exponents $n$ and
+$2^{b+1}$ quotient parameters at fixed $d,b$. Hence the
+remaining cost is at most
+$2\sum_{d\ge166}(d+1)\sum_{b\ge3}2^{-b(d-1)}G_m$.
+Each of the three contributions is less than $G_m/32$.
+The proof and exact coefficient and geometric checks are in
+\path{blueprint/assets/prime_cofactor_uniform_331.md} and
+\path{blueprint/assets/prime_cofactor_uniform_331.py}.
+
+\emph{Odd parts nine and fifteen.}
+We bound the two rows together by $G_m/256$ for $m\ge99$.
+Write $|G|=2^a h$ with $h=9$ or $15$, so $a+4\le m$.
+Put $P=O_2(G)$, $Q=G/P$ and $T\in\operatorname{Syl}_2(Q)$.
+For solvable $Q$ its Fitting subgroup is $C_9,C_3^2$ or $C_{15}$,
+and $T$ acts faithfully on it. In the nonsolvable case a simple
+factor consumes both odd primes. Thus $Q$ has trivial solvable
+radical and simple socle of odd part fifteen. The socle acts faithfully
+on its at most fifteen Sylow 2-subgroups. Its order is therefore at
+most $15\cdot2^{11}$, since $v_2(15!)=11$. The catalogue~\cite{Breuer}
+leaves only $A_5$, so $Q=A_5$ or $S_5$.
+In all there are at most $2+16^2+8^2+2<512$ quotients.
+In each case $|T|=2^j$ with $j\le4$, and $T$ is cyclic or has a
+cyclic subgroup of index two. Thus its rank $r$ is at most two and
+$\dim H^2(T,\mathbb F_2)\le r+1$ by the power and conjugation relations.
+
+Fix a Sylow 2-group $S$ of order $2^a$ and rank $d$.
+Marking $S\twoheadrightarrow T$ costs at most $jd$ bits.
+Put $k=\dim V$ for $V=P/\Phi(P)$. The coinvariant dimension
+is at most $d+1$ by the five-term sequence. The induced module
+count in \path{blueprint/solvable_mixed_orders_33_330.md} gives
+at most $(3(h+1))^{k/2}\le2^{3k}$ types at fixed restriction.
+Indeed, odd-index averaging splits $V$ off the induced restriction.
+There are at most $hk/2$ indecomposable summands of dimension at
+least two, of which at most $k/2$ are chosen. The remaining
+dimension fixes the number of trivial summands.
+The linear centralizer and outer lifts then give the exponent
+\[
+ 9+jd+k(d+4+a-j-k)\le C(a,d)=9+(a+d+4)^2/4.
+\]
+Weighting by the image of $\operatorname{Aut}(S)$ on $S/\Phi(S)$
+costs at most $2d$ further bits by the stabilizer argument in
+\path{blueprint/assets/solvable_cofactors_9_15.md}.
+
+Put $D=d(d+1)/2$. When $d\ge20$, $a\le2d$ and
+$4(D-2(a-d)-4)\ge C(a,d)+3d$, \cref{lem:frattini-weight} with $b=4$ gives
+a relative fraction at most $2^{-d}$ at $(a,d)$.
+For the remaining pairs with $a\le264$, take the minimum of
+$ad(a-d)/2$ and the available ordinary and refined binary
+exponents. Adding $C(a,d)$ leaves at least $1931/4$ bits
+below $\lfloor J(\max(99,a+4))\rfloor$, with equality at $(95,56)$.
+For $a\ge265$ the relative test holds when $d\ge57a/100$.
+Below this rank the elementary estimate through $a/6$, followed by
+the weighted strict nonsaturation and unweighted saturation bounds
+and the abelian count, gives at most $4(a+1)2^{-a}G_m$.
+The inequalities in \path{blueprint/tail_nine_fifteen.md} and
+\path{blueprint/assets/joint_nine_fifteen.py} give a total fraction at most
+\[
+ \sum_{d\ge20}(d+1)2^{-d}+2^{-464}+4\sum_{a\ge265}(a+1)2^{-a}<1/256.
+\]
+
+\emph{Odd parts at least seventeen.}
+For every nonabelian finite simple group $T$ we use
+\begin{equation}\label{eq:simple-balance}
+ 2|\operatorname{Aut}(T)|_2\le |T|_{2'}^{6/5},
+\end{equation}
+where the subscripts denote the 2-part and odd part.
+Write $|G|=2^a h$, with $h$ odd, $B=\log_2 h$ and
+$b=\lceil B\rceil$. Put $Q=G/O_2(G)$, and write
+$|Q|=2^j h$. The odd Fitting subgroup of the solvable
+radical of $Q$, its Frattini actions, and
+\eqref{eq:simple-balance} applied to the socle of the
+radical-free quotient give $j\le8B/5$. Here a solvable radical with no normal 2-subgroup has a self-centralizing odd Fitting subgroup, with Burnside's normal-complement theorem used in the solvable case analysis~\cite[\S4.4, Theorem~4.2, p.~147]{Cohn91}. A simple type
+$T$ occurring $t$ times has automorphism 2-part at most
+$|\operatorname{Aut}(T)|_2^t(t!)_2\le(2|\operatorname{Aut}(T)|_2)^t$.
+The proof of \eqref{eq:simple-balance} uses the classification,
+order and outer automorphism formulas, and the bounds on
+2-adic valuations~\cite{GLS98,Byott15,BH26}.
+The symplectic row of Byott's Table~2 excludes
+$(n,q)=(4,2)$~\cite{Byott15}. For that case, the ATLAS
+entry for $\operatorname{PSp}_8(2)$ gives
+$|T|=2^{16}\cdot722925$ and $|\operatorname{Out}(T)|=1$,
+so $2|\operatorname{Aut}(T)|_2=131072<722925$~\cite[
+\href{https://brauer.maths.qmul.ac.uk/Atlas/v3/clas/S82/}{$\operatorname{PSp}_8(2)$ entry}]{ATLAS}.
+The sporadic and Tits orders and outer orders are given in the ATLAS and Lyons's notes on sporadic automorphisms~\cite{ATLAS,Lyons11}. The alternating-group cases use the outer automorphism bounds in Lyons's course notes~\cite[Theorem~11.2]{Lyons99}.
+The family inequalities are in
+\path{blueprint/assets/simple_order_balance.md}.
+
+Fixing a Sylow 2-group and a projection onto a Sylow
+subgroup of $Q$ fixes the kernel and the restricted
+extension. Every possible linear action on the kernel's
+Frattini quotient splits off the induced module of its
+fixed restriction, since the index $h$ is odd.
+Odd-index restriction in degree one bounds the outer-action
+lifts through the elementary layers of the Frattini kernel.
+For each outer action, restriction in degree two determines
+the extension equivalence class from the restricted class.
+For $5\le b\le104$, counting radical-free quotients and
+their solvable elementary abelian extensions gives the
+quotient census exponent $9b^3/16+9b^2+25b$.
+Counting projections in automorphism orbits pays for the
+Sylow automorphism factor at $b=5,6,7$, leaving
+$2jd+(a+d+j(j-3)/2)^2/4+a(B+\log_2(a+1))$ bits
+before the quotient census, for Sylow rank $d$.
+
+In the retained bounded-cofactor region the cases
+$a\le264$, $a\ge265$ with $d\le5a/8$, and $a\ge265$
+with $d>5a/8$ each cost less than $G_m/32$. The second
+case uses the weighted presentation bound with an
+$a$-bit deficit. The third uses central Frattini extensions
+with a $bd$-bit gain. The endpoint checks at $b=8,104$
+and the three marked-projection bounds at $b=5,6,7$ give
+these gains by concavity in $b$ and increase of the
+normalized margins in $a$ or $d$. For $328\le m\le350$
+the region $B\ge3m/16$ costs less than $G_m/32$ by the
+absolute cubic bound. From $351$ through $531$ the same
+allowance covers $h>2^{104}$ since $104>3\cdot531/16$.
+For $m\ge532$, the $h>2^{104}$ region uses $G_m/8$.
+There the absolute estimate handles $d\le17a/100$,
+$d\le2B$ or $B/(a+B)\ge1/5$. Its normalized gap at
+$m=532$ exceeds $63245381/1194007500$. In the remaining region
+the extension cost plus the census is convex in $j$.
+Both endpoints give more than $bd/16$ bits of gain.
+The resulting charge for all odd parts at least seventeen
+is less than $4G_m/32$ through $531$ and $7G_m/32$
+thereafter. The group counts and arithmetic are in
+\path{blueprint/cumulative_tail_331.md},
+\path{blueprint/assets/all_group_moderate_odd_part.md},
+\path{blueprint/assets/all_groups_odd_part_at_least_seventeen.py}
+and \path{blueprint/assets/all_group_moderate_odd_part.py}.
+\end{proof}
+
+\begin{proposition}[The pointwise comparison from 331]\label[proposition]{prop:tail}
+If $m\ge331$ and $1\le q<2^m$, then $g(q)<g(2^m)$.
+\end{proposition}
+
+\begin{proof}
+The five rows of \cref{prop:tail-families} give disjoint
+families of isomorphism classes. Every group whose order
+below $2^m$ has nontrivial odd part belongs to one of them,
+since Burnside's two-prime theorem gives solvability at odd
+part nine. Adding the five allowances gives $7G_m/8$, as in
+the fourth input to the Lean reduction. Counting the joint bound
+for rows three and four just once gives the sharper upper bound
+$(1/8+1/8+1/256+1/4)G_m=129G_m/256$. At smaller powers of two the direct-product
+comparison gives strictness.
+\end{proof}
+
+The case division is given in \path{blueprint/assets/pointwise_cutoff_331.md}.
+The program \path{blueprint/assets/pointwise_cutoff_331.py} checks
+the numerical bounds for both sums.
+
+Together with the base comparison, the odd-order bounds and the three finite ranges, this proves \cref{thm:main}. At every exponent the equality case $n=2^m$ is immediate.
+
+% ===========================================================================
+\section{Computations}\label{sec:computations}
+
+Run the pointwise checks from the repository root with Bash, Python~3.10
+or later and GCC or Clang available as \texttt{c++}. The native programs
+use C++17 on a target supporting \texttt{unsigned \_\_int128} and the
+integer bit-counting builtins.
+\begin{verbatim}
+bash blueprint/verify.sh
+\end{verbatim}
+The script downloads Horn's table~\cite{Horn} if needed, verifies the
+extract and keeps Python assertions enabled. It runs the programs
+sequentially and stops on a failed check or a difference from a
+reference table or log. The calculations use integer powers, exact
+rationals and directed rounding as specified in the proofs.
+
+The base checks include the sum over all positive orders below $2048$.
+The orbit table is checked before its first use in the comparisons through exponent~18.
+The chief-factor screen reproduces \path{blueprint/mixed_finite.log}
+before the comparison of the 42 late composite exceptions.
+The simple-group catalogue and the terminal count can also be checked
+offline from the repository root.
+\begin{verbatim}
+python3 -B blueprint/simple_census.py
+python3 -B blueprint/chief_terminals.py
+\end{verbatim}
+The first command generates the 241 simple types of order below $2^{29}$
+from the order formulas and checks the catalogue digest. The second uses
+the same formulas to verify the factor $1.020201$. The optional
+\texttt{--check-upstream} flag on the first command compares the catalogue
+with Breuer's online list~\cite{Breuer}. The odd-part-three calculations include the normal
+Sylow and neither-normal estimates and their combined bounds.
+
+The binary generators reproduce the ordinary and refined tables through
+kernel exponents 336 and 140. The mixed-order screen uses $4{,}680$
+rank bounds in quarter-bits and 187 supplementary bounds in whole bits.
+For odd part three, \path{blueprint/relative_three.py} checks the factor
+$1/256$ by rank sums through exponent~97 and scalar estimates thereafter.
+The last step reproduces \path{blueprint/pointwise_cutoff_331.log}.
+For odd parts nine and fifteen it checks both separate estimates
+and the joint estimate. Only the joint estimate is needed for the
+fraction $1/256$ in the proof of \cref{prop:tail-families}.
+
+Separate calculations in the blueprint concern cumulative comparisons.
+Two supplementary programs at $m=24$ each require more than 8~GB.
+Regenerating the abelian involution and order-eight Frattini profiles
+requires C++20, and the supplementary odd-part-three calculation at
+$38\le m\le41$ uses the GMP C++ bindings located by \texttt{pkg-config}.
+The separate solvable estimate in \path{blueprint/tail_nine_fifteen.md}
+uses Lang's theorem~\cite{Lang56} for semilinear descent.
+
+% ===========================================================================
+\section{A cubic bound from chief factors}\label{sec:cubic}
+
+A single estimate gives a second proof of the comparison over a range of orders at every exponent from~16. Its only inputs about nonabelian simple groups are two-generation and a bound on the number of types of a given order. The proof below also explains the hypotheses of the Lean theorem \leanid{erdos_1160_of_simple_census}.
+
+All logarithms in this section are to base two. For $n\ge1$ put
+\[
+ a=v_2(n),\qquad b=v_3(n)\log 3,\qquad c=\log n-a-b,\qquad
+ C(n)=\frac{a^3}{6}+\frac{b^3}{15}+\frac{c^3}{18}+\frac23(ab+ac+bc).
+\]
+We also write $C(a,b,c)$ for the polynomial on the right.
+
+\begin{proposition}\label[proposition]{prop:cubic}
+Suppose that every nonabelian simple group of order dividing $n$ can be generated by two elements and that for each divisor of $n$ there are at most fifteen nonabelian simple types of that order. Then
+\[
+ g(n)\le n^2\,2^{C(n)}.
+\]
+The bound holds for $\gs(n)$ without either hypothesis.
+\end{proposition}
+
+The classification of finite simple groups implies both hypotheses. See Guralnick and Kantor~\cite{GK00} for generation and Kimmerle, Lyons, Sandling and Teague~\cite{KLST90} for the order coincidences. AxiomMath's \texttt{CFSGCorollary} proves the two-generator theorem in Lean using its \texttt{CFSG} library~\cite{AxiomGen,AxiomCFSG}. Our Lean development imports neither library. In fact there are at most two types at any one order. We keep the weaker numerical hypothesis to indicate the margin in the argument.
+
+\begin{proof}
+Write $R(n)$ for the number of isomorphism classes with trivial solvable radical. If the radical is nontrivial, choose a minimal normal subgroup in it. This subgroup is elementary abelian of order $d=p^r$. Put $q=n/d$ and $e=v_p(q)$. For each group of order $q$ there are at most $q$ irreducible module types, since each occurs as a composition factor of the regular module. For $d=2$ the only action is trivial. For $d=3$ it is a character to $C_2$, so there are at most $2^{v_2(q)}$ choices. Denote these three bounds by $A(d,q)$, taking the sharper bound when available.
+
+Restriction to a Sylow $p$-subgroup is injective in degree two. The module restricted to this subgroup has $r$ trivial composition factors, and the scalar cohomology dimension is at most $\binom{e+1}{2}$, as in the proof of \cref{prop:chief-screen}. Thus for $n>1$
+\begin{equation}\label{eq:cubic-rec}
+ g(n)\le R(n)+\sum_{\substack{d=p^r\mid n\\r\ge1}}
+ g(q)A(d,q)d^{\binom{e+1}{2}}.
+\end{equation}
+For the solvable count the first term vanishes and only solvable quotients occur.
+
+\smallskip
+\noindent\emph{The extension terms.}
+We claim that $\log A(d,q)+r(\log p)\binom{e+1}{2}\le C(n)-C(q)$. Put $t=\log p$. For $p=2,3$ the increase in the corresponding cube is at least
+\[
+ \frac{t}{6}\big((e+r)^3-e^3\big)
+ \ge rt\binom{e+1}{2}+\mathbf{1}_{r\ge2}\,et,
+\]
+since $(\log 3)^2\ge5/2$. The cross terms increase by $\frac23rt(\log q-et)$, which pays for the rest of the action when $rt\ge3/2$. For $d=2$ there is no action cost.
+
+For $p\ge5$ write $v=\log q-v_2(q)-v_3(q)\log3\ge et$. The cross terms pay for $\log q-v$. The remaining inequality is
+\[
+ \frac{(v+rt)^3-v^3}{18}\ge v+rt\binom{e+1}{2}.
+\]
+It suffices to take $r=1$, by convexity. Using $e\le v/t$ and $t\ge58/25$, the difference is at least
+\[
+ \left(\frac t6-\frac1{2t}\right)v^2+
+ \left(\frac{t^2}6-\frac32\right)v+\frac{t^3}{18}
+ \ge \frac{v^2}{6}-\frac{5v}{8}+\frac23>0.
+\]
+Induction therefore bounds the sum in \eqref{eq:cubic-rec} by $n^2\,2^{C(n)}\sum_{d\ge2}d^{-2}$. The sum of inverse squares is at most $1/4+\sum_{d\ge3}1/(d(d-1))=3/4$. This proves the solvable case. For the general case it remains to show $R(n)\le n^2\,2^{C(n)}/4$ for $n>1$.
+
+\smallskip
+\noindent\emph{A fixed socle.}
+A group counted by $R(n)$ has socle $T=S_1\times\cdots\times S_k$ with $k\ge1$ and each $S_i$ nonabelian simple. Its centralizer is trivial, since a nontrivial centralizer would contain a minimal normal subgroup and the socle has trivial center. The group embeds by conjugation between $T$ and $\operatorname{Aut}(T)$, so the number of possibilities for this socle is at most the number of subgroups of order $n/|T|$ in $\operatorname{Out}(T)$.
+
+Let $x=\log |T|$, $y=\log(n/|T|)$ and $L=x+y$. Each $|S_i|\ge32$, so $x\ge5k$. The order bound follows already from Burnside's theorem and solvability at order~30. An automorphism of $S_i$ is specified by the images of two generators, and there are $|S_i|$ inner automorphisms. An automorphism of $T$ permutes its simple direct factors, which are precisely the minimal normal subgroups of $T$. Hence
+\[
+ |\operatorname{Out}(T)|\le k!\prod_i|\operatorname{Out}(S_i)|\le k!\,2^x.
+\]
+A group of order $2^y$ needs at most $\lfloor y\rfloor$ generators. Counting tuples and using $j+1\le2^j$ gives the upper bound $2^B$ on the number of subgroups in question, where
+\[
+ B=\left(x+\frac{k(k-1)}2\right)y.
+\]
+
+We show $B+2\le C(n)$. For $k=1$, summing $w(w-3)^2\ge0$ over the three coordinates $a,b,c$ gives $C(n)\ge L^2/3-L/2$. Now
+\[
+ \frac{L^2}{3}-\frac L2-xy-2
+ =\frac{(2y-x-3/2)^2}{12}+\frac{(x-5)(x+2)}4+\frac5{16}\ge0.
+\]
+For $k\ge2$ we have $L\ge10$. The inequalities $xy\le L^2/4$ and $x^2y\le4L^3/27$ give
+\[
+ B\le \left(\frac{9x}{10}+\frac{x^2}{50}\right)y
+ \le\frac{9L^2}{40}+\frac{2L^3}{675}.
+\]
+On the other hand, summing $(w-L/3)^2(w+2L/3-6)\ge0$ over $w=a,b,c$ gives
+\[
+ C(n)\ge \frac{L^3}{162}+\frac{2L^2}{9}
+ \ge\frac{9L^2}{40}+\frac{2L^3}{675}+2.
+\]
+The last difference is positive at $L=10$ and increasing thereafter.
+
+\smallskip
+\noindent\emph{Summing over socles.}
+Give each allowed simple type of order $s\mid n$ weight $1/s^2$. The total weight is at most
+\[
+ 15\sum_{s\ge32}\left(\frac1{s-1}-\frac1s\right)=\frac{15}{31}<\frac12.
+\]
+With product weights, the sum over all nonempty ordered tuples is consequently at most $\sum_{k\ge1}2^{-k}=1$. Each tuple that can occur has weight $1/|T|^2\ge1/n^2$. Thus at most $n^2$ tuples contribute, each at most $2^{C(n)}/4$ classes. This proves the required bound for $R(n)$ and completes the induction from $g(1)=1$.
+\end{proof}
+
+\begin{corollary}\label[corollary]{cor:cubic}
+Let $1\le n\le2^m$ and $a=v_2(n)$. Assume that every nonabelian simple group of order dividing $n$ is generated by two elements and that at most fifteen such groups of each order exist up to isomorphism. Then $g(n)<g(2^m)$ in either of the ranges
+\[
+ m\ge16,\quad 4\le a\le 3m/4-4,\qquad\text{or}\qquad
+ m\ge27,\quad 2\le a\le 3m/4-3.
+\]
+\end{corollary}
+
+\begin{proof}
+Since $m-a\ge4$, one has $C(a,b,c)\le C(a,m-a,0)$. Indeed, increase $b$ until $b+c=m-a$. Replacing $(b,c)$ by $(b+c,0)$ then increases the polynomial by $bc((b+c)/5-2/3)+c^3/90$. The function $2m+C(a,m-a,0)$ is convex in $a$ on these intervals, since its second derivative is $a+2(m-a)/5-4/3$. At $m=16$ its endpoint values are $2848/15$ and $2912/15$, both below $197$, and $H(10,6)>2^{197}$. For the first interval with $m=17+t$ and the second with $m=27+t$, the difference $J(m)-2m-C(a,m-a,0)$ has positive coefficients in $t$ at both endpoints. Thus \cref{prop:higman,prop:cubic} give the result.
+\end{proof}
+
+The formal proof of \cref{prop:cubic} is \leanid{g_le_log_cubic_of_simple_census}. For the pointwise comparison Lean also treats the smaller values of $a$ by the divisibility test, a refinement that keeps $b$ and $c$ separate, and a recurrence on the orders $2^a3^j$ with $0\le a\le3$ and $0\le j\le16$. The simple group hypotheses can be discharged for alternating simple factors using explicit generators and the distinct orders of the alternating groups of degrees at least five.
+
+% ===========================================================================
+\section{The formalization}\label{sec:lean}
+
+Formal Conjectures~\cite{FC} gives the counting function and the pointwise target in the following form.
+\begin{leanlisting}
+noncomputable def g (n : \(\mathbb N\)) : \(\mathbb N\) :=
+  (Quotient.mk (CategoryTheory.isIsomorphicSetoid FiniteGrp.\{0\}) ''
+    \{G : FiniteGrp.\{0\} | Nat.card G = n\}).ncard
+
+theorem erdos_1160 :
+    \(\forall\) n m : \(\mathbb N\), 0 < n \(\to\) n \(\le\) 2 ^ m \(\to\) g n \(\le\) g (2 ^ m)
+\end{leanlisting}
+Here \lean{Quotient.mk} sends a finite group to its isomorphism class, and \lean{ncard} takes the cardinality of the image of the set of groups of order \lean{n}. \path{Challenge.lean} copies this definition and states the 41 results selected for comparison. \path{Solution.lean} proves all 41 by importing \path{Erdos1160/FinalAssembly.lean}. All names below are in the namespace \lean{Erdos1160}.
+
+\subsection{Scope of the formalization}
+For $n=2^a q$ with $q$ odd, write $D$ for the condition
+\[
+  4a+16\le3m\quad\text{or}\quad (m\ge27\ \text{and}\ 4a+12\le3m).
+\]
+The table groups related statements, including the weaker bounds at smaller exponents. The full list and the finite case proofs for the Lean development are in \path{blueprint/lean_cases.md}. The last row is a separate reduction outside the 41 targets.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+Comparison & Range or restriction & Extra hypotheses\\
+\midrule
+Pointwise & $m\le15$, strict below $2^{15}$ at $m=15$ & None\\
+Strict cumulative & $7\le m\le15$ & None\\
+Pointwise & None of $12,32,56,80$ divides $n$, or $\Omega(n)\le5$ & None\\
+Pointwise & $n=2^a p$ with $p$ prime and $p>2^a$ & None\\
+Restricted count & Odd normal subgroup of index at most $1024$ & None\\
+Pointwise & Solvable classes or orders with at most two distinct prime divisors, for $m\le15$, $m\ge35740$ or $D$ & None\\
+Pointwise & $m\ge16$ and $D$ & Local simple group facts\\
+Strict cumulative & $m\ge35740$, restricted as below & None\\
+Pointwise and strict sum & $m\ge35740$, all orders below $2^m$ & Global simple group facts\\
+Pointwise & All exponents, all orders up to $2^m$ & Four inputs\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The two simple group rows assume two generators and at most fifteen
+nonabelian simple types per order. The first restricts both assumptions
+to orders dividing $n$. The second uses them at every order and gives
+a strict cumulative comparison.
+
+For the odd normal subgroup result, take $n=p^u b$ with $p$ an odd prime, $1\le b\le1024$ and $p\nmid b$. If no divisor of $b$ greater than one is congruent to one modulo $p$, the Sylow $p$-subgroup is normal. This includes $b<p$. Also, when $\gcd(q,2^i-1)=1$ for every $1\le i\le a$, \leanid{erdos_1160_of_coprime} gives the full pointwise comparison for $m\le15$, $m\ge35740$, $D$, or both $a+12\le m$ and $6a+22\le5m$.
+
+At exponent fifteen the key comparison is with the simple classes of order $20160$. The two distinct Frattini ranks in \cref{prop:higman} give $g(2^{15})\ge H(9,6)+H(10,5)\ge2^{6269/40}$. The simple classes number at most $2^{150}+2^{136}<2^{152}$. This intermediate bound and the alternating socle argument in \path{Erdos1160/SimpleChiefPointwise.lean} lie outside the 41 targets.
+
+\subsection{The cumulative comparison from exponent 35740}
+The cutoff comes from applying a bound on $g(2^k)$ valid for
+$k+1\ge M=25018$. For example, the estimates for odd parts 21 and 27
+in \path{Erdos1160/OddTwentyOneEffectiveTail.lean} and
+\path{Erdos1160/OddPartTwentySevenCountBudget.lean} require
+$10M\le7m$. With this $M$ the condition is exactly
+$m\ge10\cdot25018/7=35740$. The remaining estimates used in
+\path{Erdos1160/SmallOddPartSumJoin.lean} also hold at this cutoff.
+
+For $m\ge35740$, put $B=m\lfloor\log_2 m\rfloor/7$. The theorem \leanid{cumulative_solvable_and_bounded_odd_part} gives
+\[
+  \sum_{\substack{1\le n<2^m\\ h(n)\le B}}g(n)
+  +\sum_{\substack{1\le n<2^m\\ h(n)>B}}\gs(n)<g(2^m).
+\]
+In particular, \leanid{erdos_1160_of_bounded_odd_part} gives the strict comparison for $1\le n<2^m$ with $h(n)\le B$. For $33\le h(n)\le B$ the marked Sylow count in \path{Erdos1160/MarkedOddPointwise.lean} gives $16\cdot2^m g(n)\le g(2^m)$. The solvable classes at larger odd parts contribute at most $g(2^m)/64$. For $17\le h(n)\le31$, count groups with a normal solvable odd Hall subgroup, groups with a normal Sylow $2$-subgroup and nilpotent complement, and the remaining groups. Each count is at most $g(2^m)/32$. The third count uses the prime case and separate bounds for odd parts 21, 25 and 27.
+
+Under the hypotheses of \cref{thm:conditional}, \leanid{erdos_1160_tail_of_simple_census} gives the full pointwise result and \leanid{cumulative_tail_of_simple_census} gives the strict cumulative result.
+
+These two reductions use the estimate $R(d)\le d^{2\Omega(d)}$ for $d>1$, where $\Omega$ counts prime factors with multiplicity. The simple group hypotheses imply this estimate by \leanid{radical_free_count_of_simple_census}. Here is the intermediate range of the argument in \path{Erdos1160/RadicalPointwiseTail.lean}. Write $n=2^a q\le2^m$ with $q$ odd and $2^r<q\le2^t$, for $(r,t)=(16,32)$ or $(32,90)$. In $Q=G/O_2(G)$, the solvable radical $K$ has odd-order center and $|K|\le q^3$. Indeed, $K$ has no nontrivial normal two-subgroup, so the solvable bound gives $|K|_2\le h(|K|)^2$. For fixed $K$ and $D=Q/K$, the outer action $D\to\operatorname{Out}(K)$ determines $Q/Z(K)$ as the pullback along $\operatorname{Aut}(K)\to\operatorname{Out}(K)$. The map given by the quotient and conjugation has kernel $Z(K)$ and surjects onto that pullback, since multiplication by elements of $K$ realizes every inner adjustment.
+
+The count for $D$ is at most $2^{2m^2}$ at each order. The outer actions cost at most $(3t)^2m$ bits, since $D$ needs at most $m$ generators and $K$ at most $3t$. To lift the odd kernel, remove one minimal normal subgroup at a time. There are at most $t$ steps, each costing at most $2m+t(t+1)^2+1$ bits by \leanid{gWith_odd_kernel_le}. Including the solvable counts, the choices of orders and the lift from $Q$ with a fixed Sylow two type gives $g(n)\le g(2^a)2^z$, where
+\[
+ z=3m^2+(4+t)m+27t^3+6t+9t^2m+(2m+t(t+1)^2+1)t.
+\]
+Set $k=m-r-1$. Since $2^{a+r}<n\le2^m$, we have $a\le k$. The theorem \leanid{powerUpperBound_finite_6144_endpoint} in \path{Erdos1160/HigmanSimsFinite8192Endpoint.lean} proves
+\[
+ g(2^k)\le 9\cdot 2^{J(k+1)-k}\qquad(k+1\ge25018).
+\]
+Here $k+1=m-r\ge35740-32=35708$. For both choices of $(r,t)$,
+\[
+ z+2m\le 2k^2r/9\le J(m)-J(k+1).
+\]
+For the first inequality, substitute $m=35740+u$ and expand the difference as a polynomial in $u$ with positive coefficients. The second follows by expanding \eqref{eq:J} with $m=k+1+r$. Monotonicity on powers of two and $16\cdot9\le2^m$ now give
+\[
+ 16\cdot2^m g(n)\le 16\cdot9\cdot2^{m+z+J(k+1)-k}
+ \le 2^{J(m)}\le g(2^m).
+\]
+For $q\ge2^{90}$ the prescribed Sylow bound in \path{Erdos1160/LargeOddPartPrescribedSylow.lean} gives the same estimate when $n<2^m$.
+
+This proves the estimate $16\cdot 2^m g(n)\le g(2^m)$ for every $q\ge33$ and $n<2^m$. Indeed, the marked Sylow estimate covers $q\le2^{16}$ since $B\ge2^{16}$. Summing over at most $2^m$ orders gives at most $g(2^m)/16$ for the entire range $q\ge33$. The small odd parts are accounted for by \leanid{erdos_1160_sum_lt_of_oddPart_ge_thirty_three} in \path{Erdos1160/SmallOddPartSumJoin.lean}, which takes precisely this bound as input and yields \cref{thm:conditional}.
+
+\subsection{The four inputs to the pointwise proof}
+\begin{samepage}
+The assembly theorem in \path{Solution.lean} is
+\begin{leanlisting}
+theorem erdos_1160_of_written_proof
+    (hsmall : PointwiseSixteenToEighteen)
+    (hscreen : PointwiseNineteenToThirtyTwo)
+    (hmiddle : MiddleBounds) (hodd : OddPartBounds 331) :
+    \(\forall\) n m : \(\mathbb N\), 0 < n \(\to\) n \(\le\) 2 ^ m \(\to\) g n \(\le\) g (2 ^ m)
+\end{leanlisting}
+\end{samepage}
+The definitions in \path{Erdos1160/WrittenProofInputs.lean} and \path{Erdos1160/Hypotheses.lean} give the following four hypotheses. For $16\le m\le330$ the first three hypotheses concern only the orders satisfying \leanid{IntervalOrder}, which satisfy
+\[
+  2^{m-1}<n<2^m,\qquad \Omega(n)\ge6,\qquad
+  12\mid n\ \text{or}\ 32\mid n\ \text{or}\ 56\mid n\ \text{or}\ 80\mid n,
+\]
+where $\Omega$ counts prime factors with multiplicity.
+
+The definition of \leanid{IntervalOrder} also removes the orders settled by transfer, the Sylow and chief-factor tests, and direct bounds for specific odd parts. These exclusions are given in \path{Erdos1160/WrittenProofInputs.lean} and explained in \path{blueprint/lean_cases.md}. For example, among orders with odd part below $64$ the only remaining odd parts are $45,63$ at exponents 16 and 17, and $3,45,63$ at exponent 18.
+
+In the last two hypotheses, \lean{gWith} counts the isomorphism classes satisfying the indicated group property.
+\begin{enumerate}[leftmargin=*]
+\item \leanid{PointwiseSixteenToEighteen} states that for $16\le m\le18$ and every such $n$, $g(n)\le g(2^m)$. The interval estimates are in \cref{sec:small}.
+\item \leanid{PointwiseNineteenToThirtyTwo} states that for $19\le m\le32$ and every such $n$, $g(n)\le g(2^m)$. The chief-factor screen and the residual comparisons are in \cref{sec:middle}.
+\item \leanid{MiddleBounds} supplies three inequalities for $33\le m\le330$ and every such $n$. If $h(n)\ge5$, then $8\gs(n)\le5g(2^m)$ and $2^{19}\gns(n)\le g(2^m)$. If $h(n)=3$, then $256g(n)\le g(2^m)$. The three estimates are in \cref{sec:finite-large}.
+\begin{samepage}
+\item \leanid{OddPartBounds}~\lean{331} states that for every $m\ge331$ the following five inequalities hold. Write $\sum_A f$ for the sum of $f(n)$ over $1\le n<2^m$ with $h(n)\in A$, and use $h\ge17$ for the set of odd integers at least~17. Then
+\[
+\begin{aligned}
+ 8\sum_{\{3\}}g&\le g(2^m),&
+ 8\sum_{\{5,7,11,13\}}g&\le g(2^m),\\
+ 8\sum_{\{9,15\}}\gs&\le g(2^m),&
+ 4\sum_{\{9,15\}}\gns&\le g(2^m),&
+ 4\sum_{h\ge17}g&\le g(2^m).
+\end{aligned}
+\]
+\end{samepage}
+The fourth inequality includes odd part nine, whose nonsolvable count is zero by Burnside's theorem. The five estimates and their individual cutoffs are given in \cref{sec:large}.
+\end{enumerate}
+
+Below exponent~331, \leanid{pointwise_of_interval_orders} takes the least $k$ with $n\le2^k$. By monotonicity it suffices to prove the comparison at $k$. Equality is immediate for $n=2^k$, and the interval tests above cover the remaining orders outside the stated conditions. The proof uses the base comparison through exponent~15, the two pointwise hypotheses for $16\le m\le32$, and \leanid{pointwise_of_middleBounds} for $33\le m\le330$. At odd part at least five that lemma adds the solvable and nonsolvable bounds. From $m=331$ the proof uses \leanid{pointwise_tail}, which compares powers of two by monotonicity and bounds the remaining orders by the five sums. The conditional theorem uses the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The four hypotheses are established by the counting arguments and computations in the written proof.
+
+The formalization uses Mathlib~\cite{Mathlib} and Ishida's Lean proofs of the Feit--Thompson theorem, Frobenius's normal $p$-complement theorem and Yoshida's transfer theorem~\cite{Ishida26}. We adapted Klatzco and Kirov's proof of Burnside's two-prime solvability theorem~\cite{KlatzcoKirov} and the prescribed Sylow bound from the Left to Solve project~\cite{PrescribedSylow}. Klatzco and Kirov credit AI agents for their Lean formalization.
+
+% ===========================================================================
+\section{Open questions}\label{sec:questions}
+
+Can one prove the pointwise comparison by a single structural argument valid at every exponent? Can the strict cumulative comparison for $m\ge7$ in Meng's Theorem~A~\cite{Meng26} be proved without a separate enumeration of small orders? Another question is how much of the present proof can be formalized using general results on group extensions in Lean.
+
+% ===========================================================================
+\section*{Use of AI}\label{sec:ai}
+
+Plasma AI used 6.2~Sol, Qwen4 Max, and Opus~5.5 to develop the written proof. We also used 6.2~Sol and Opus~5.5 to write the Lean formalization and prepare this paper. The written proof has not been refereed.
+
+
+\begin{thebibliography}{99}\label{sec:references}
+
+\bibitem{AxiomCFSG}
+AxiomMath, \emph{Classification of finite simple groups}, Lean library. \href{https://github.com/AxiomMath/CFSG/tree/b78a4e29973b8eaa19bd9f951f597338d80ff356}{CFSG, revision \texttt{b78a4e2}}.
+
+\bibitem{AxiomGen}
+AxiomMath, \emph{Finite simple groups are generated by two elements}, Lean library. \href{https://github.com/AxiomMath/CFSGCorollary/tree/22c642fc61d6a010107d71559357365cfc4459cf}{CFSGCorollary, revision \texttt{22c642f}}.
+
+\bibitem{BEO02}
+H.~U.~Besche, B.~Eick and E.~A.~O'Brien, \emph{A millennium project: constructing small groups}, Internat. J. Algebra Comput. \textbf{12} (2002), no.~5, 623--644. \href{https://doi.org/10.1142/S0218196702001115}{doi:10.1142/S0218196702001115}.
+
+\bibitem{Birkhoff35}
+G.~Birkhoff, \emph{Subgroups of abelian groups}, Proc. London Math. Soc. (2) \textbf{38} (1935), 385--401. \href{https://doi.org/10.1112/plms/s2-38.1.385}{doi:10.1112/plms/s2-38.1.385}.
+
+\bibitem{BNV07}
+S.~R.~Blackburn, P.~M.~Neumann and G.~Venkataraman, \emph{Enumeration of Finite Groups}, Cambridge Tracts in Mathematics \textbf{173}, Cambridge University Press, 2007. \href{https://doi.org/10.1017/CBO9780511542756}{doi:10.1017/CBO9780511542756}. \href{https://doi.org/10.1017/CBO9780511542756.006}{Chapter~5} and \href{https://doi.org/10.1017/CBO9780511542756.023}{Chapter~22} (Questions~22.16 and~22.18, pp.~264--265).
+
+\bibitem{BLQR25}
+M.~Bl\"aser, Y.~Li, Y.~Qiao and A.~Rogovskyy, \emph{On average orders of automorphism groups of bilinear maps over finite fields}, preprint (2025). \href{https://arxiv.org/abs/2503.07299v1}{arXiv:2503.07299v1}. \href{https://doi.org/10.48550/arXiv.2503.07299}{doi:10.48550/arXiv.2503.07299}.
+
+\bibitem{Bloom}
+T.~F.~Bloom, \emph{Erd\H{o}s Problem \#1160}, Erd\H{o}s Problems, \url{https://www.erdosproblems.com/1160}. \href{https://www.erdosproblems.com/forum/thread/1160/proof-claims}{Proof claims}, accessed 5 December 2026.
+
+\bibitem{Breuer}
+T.~Breuer, \emph{Simple groups by group order}, GAP Character Table Library, \url{https://www.math.rwth-aachen.de/homes/Thomas.Breuer/ctbllib/ctbltoc/views/simplebyorder.html}, accessed 5 December 2026.
+
+\bibitem{Brown82}
+K.~S.~Brown, \emph{Cohomology of Groups}, Graduate Texts in Mathematics \textbf{87}, Springer, New York, 1982. \href{https://doi.org/10.1007/978-1-4684-9327-6}{doi:10.1007/978-1-4684-9327-6}.
+
+\bibitem{Brown10}
+K.~S.~Brown, \emph{Lectures on the cohomology of groups}, in \emph{Cohomology of Groups and Algebraic K-Theory}, Advanced Lectures in Mathematics \textbf{12}, International Press, Somerville, MA, 2010, 131--166. \href{https://pi.math.cornell.edu/~kbrown/papers/cohomology_hangzhou.pdf}{Author's preprint}.
+
+\bibitem{BH26}
+T.~Burness and H.~Y.~Huang, \emph{On the intersections of Sylow subgroups in almost simple groups}, J. Algebra \textbf{690} (2026), 596--631. \href{https://doi.org/10.1016/j.jalgebra.2025.11.003}{doi:10.1016/j.jalgebra.2025.11.003}.
+
+\bibitem{Burnside04}
+W.~Burnside, \emph{On groups of order $p^\alpha q^\beta$}, Proc. London Math. Soc. (2) \textbf{1} (1904), 388--392. \href{https://doi.org/10.1112/plms/s2-1.1.388}{doi:10.1112/plms/s2-1.1.388}.
+
+\bibitem{Burrell}
+D.~Burrell, \emph{GRPS1024: The groups of order 1024}, GAP package (2022), \href{https://davidburrell.github.io/GRPS1024/doc/chap2_mj.html}{Chapter~2 of the manual}, accessed 5 December 2026.
+
+\bibitem{Burrell22}
+D.~Burrell, \emph{On the number of groups of order 1024}, Comm. Algebra \textbf{50} (2022), no.~6, 2408--2410. \href{https://doi.org/10.1080/00927872.2021.2006680}{doi:10.1080/00927872.2021.2006680}.
+
+\bibitem{BurrellThesis}
+D.~Burrell, \emph{Computation of Finite Groups}, Ph.D. thesis, University of Florida, 2023. \href{https://ufdcimages.uflib.ufl.edu/UF/E0/05/97/47/00001/Burrell_D.pdf}{Full text}.
+
+\bibitem{Byott15}
+N.~P.~Byott, \emph{Solubility criteria for Hopf-Galois structures}, New York J. Math. \textbf{21} (2015), 883--903. \href{https://nyjm.albany.edu/j/2015/21-40.html}{Journal article}. \href{https://arxiv.org/abs/1412.5923}{arXiv:1412.5923}.
+
+\bibitem{Cohn91}
+P.~M.~Cohn, \emph{Algebra}, 2nd ed., vol.~3, John Wiley \& Sons, Chichester, 1991. \href{https://webhomes.maths.ed.ac.uk/~v1ranick/papers/cohnalg3.pdf}{Full text}.
+
+\bibitem{Eick25}
+B.~Eick, \emph{Classification of finite groups: recent developements and open problems}, Found. Comput. Math. \textbf{25} (2025), 1907--1919. \href{https://doi.org/10.1007/s10208-024-09688-1}{doi:10.1007/s10208-024-09688-1}.
+
+\bibitem{EHH}
+B.~Eick, M.~Horn and A.~Hulpke, \emph{Constructing groups of \lq small\rq\ order: recent results and open problems}, in \emph{Algorithmic and Experimental Methods in Algebra, Geometry, and Number Theory}, Springer, Cham, 2018, 199--211. \href{https://doi.org/10.1007/978-3-319-70566-8_8}{doi:10.1007/978-3-319-70566-8\_8}.
+
+\bibitem{EO99}
+B.~Eick and E.~A.~O'Brien, \emph{Enumerating $p$-groups}, J. Austral. Math. Soc. \textbf{67} (1999), no.~2, 191--205. \href{https://doi.org/10.1017/S1446788700001166}{doi:10.1017/S1446788700001166}.
+
+\bibitem{EM47}
+S.~Eilenberg and S.~Mac~Lane, \emph{Cohomology theory in abstract groups. II: group extensions with a non-abelian kernel}, Ann. of Math. (2) \textbf{48} (1947), no.~2, 326--341. \href{https://doi.org/10.2307/1969174}{doi:10.2307/1969174}.
+
+\bibitem{EW99}
+G.~Ellis and J.~Wiegold, \emph{A bound on the Schur multiplier of a prime-power group}, Bull. Austral. Math. Soc. \textbf{60} (1999), no.~2, 191--196. \href{https://doi.org/10.1017/S0004972700036327}{doi:10.1017/S0004972700036327}.
+
+\bibitem{EPaD}
+Erd\H{o}s Problem a Day, \emph{\#1160: stronger group-count inequality holds at $m=11$}, AI-generated working report, 11 August 2026, \url{https://www.erdosproblemaday.com/day/1160-group-count-m11}, accessed 5 December 2026.
+
+\bibitem{FT63}
+W.~Feit and J.~G.~Thompson, \emph{Solvability of groups of odd order}, Pacific J. Math. \textbf{13} (1963), no.~3, 775--1029. Chapter~I, \href{https://doi.org/10.2140/pjm.1963.13.775}{doi:10.2140/pjm.1963.13.775}.
+
+\bibitem{FC}
+The Formal Conjectures Authors, \emph{Formal Conjectures: Erd\H{o}s Problem 1160} (2026). \href{https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/1160.lean}{Source statement at revision \texttt{9097e2f90e66d2f62442\allowbreak 09cb1c07f7120d17ec53}}. \url{https://github.com/google-deepmind/formal-conjectures}.
+
+\bibitem{Flock26}
+J.~Tetrick and Flock, \emph{Erd\H{o}s 1160, sum variant}, Lean~4 development, GitHub, 29 November 2026. \href{https://github.com/manintheandes/erdos-1160-sum/tree/14f67e5137c1195e29519fb540ad6125e7b765ea}{Pinned source}.
+
+\bibitem{GLS98}
+D.~Gorenstein, R.~Lyons and R.~Solomon, \emph{The Classification of the Finite Simple Groups, Number 3. Part I, Chapter A: Almost Simple $K$-Groups}, Mathematical Surveys and Monographs \textbf{40}, no.~3, American Mathematical Society, Providence, RI, 1998. \href{https://doi.org/10.1090/surv/040.3}{doi:10.1090/surv/040.3}.
+
+\bibitem{GC26}
+M.~Guillabert and C.~Camelo, \emph{Erd\H{o}s Problem \#1160: For $n\le2^m$, there are at most as many groups of order $n$ as of order $2^m$}, manuscript, 4 December 2026. \href{https://github.com/max-otc/crx-erdos-1160/blob/55adde401cba48c5834bb3d6121f05151de1561f/paper/erdos-1160.pdf}{Manuscript on GitHub}.
+
+\bibitem{GK00}
+R.~M.~Guralnick and W.~M.~Kantor, \emph{Probabilistic generation of finite simple groups}, J. Algebra \textbf{234} (2000), no.~2, 743--792. \href{https://doi.org/10.1006/jabr.2000.8357}{doi:10.1006/jabr.2000.8357}.
+
+\bibitem{Heugh26}
+A.~Heugh, \emph{A computer-assisted proof of Erd\H{o}s Problem 1160}, version~5, Zenodo, 7 December 2026. \href{https://doi.org/10.5281/zenodo.24912759}{Manuscript and supplement}.
+
+\bibitem{Hig60}
+G.~Higman, \emph{Enumerating $p$-groups. I: inequalities}, Proc. London Math. Soc. (3) \textbf{10} (1960), 24--30. \href{https://doi.org/10.1112/plms/s3-10.1.24}{doi:10.1112/plms/s3-10.1.24}.
+
+\bibitem{Horn}
+M.~Horn, \emph{Numbers of isomorphism types of finite groups of given order}, \url{https://groups.quendi.de/}, accessed 5 December 2026. \href{https://groups.quendi.de/gap/grps.json}{Machine-readable data} (12 December 2023).
+
+\bibitem{Ishida26}
+Y.~Ishida, \emph{odd-order}, Lean~4 development, GitHub, 5 November 2026. \href{https://github.com/yawara/odd-order/tree/ba8ec35982ceecbd31ca987cbe0cee30477f4883}{Pinned source}.
+
+\bibitem{Jack26}
+L.~Jack, \emph{Finite check from published tables}, Erd\H{o}s Problems forum, 3 September 2026. \href{https://www.erdosproblems.com/forum/thread/1160#post-8713}{Post~8713}.
+
+\bibitem{KMT25}
+S.~Kalithasan, T.~N.~Mavely and V.~Z.~Thomas, \emph{On the size of the Schur multiplier of finite groups}, J. Algebra \textbf{668} (2025), 420--446. \href{https://doi.org/10.1016/j.jalgebra.2025.01.016}{doi:10.1016/j.jalgebra.2025.01.016}. \href{https://arxiv.org/abs/2309.02793v6}{arXiv:2309.02793v6}.
+
+\bibitem{KLST90}
+W.~Kimmerle, R.~Lyons, R.~Sandling and D.~N.~Teague, \emph{Composition factors from the group ring and Artin's theorem on orders of simple groups}, Proc. London Math. Soc. (3) \textbf{60} (1990), no.~1, 89--122. \href{https://doi.org/10.1112/plms/s3-60.1.89}{doi:10.1112/plms/s3-60.1.89}.
+
+\bibitem{KlatzcoKirov}
+I.~Klatzco and R.~Kirov, \emph{odd-order-lean}, Lean~4 proof of Burnside's two-prime solvability theorem, GitHub. \href{https://github.com/ianklatzco/odd-order-lean/tree/22f7b889b7919c0487057b928079b79baf4f2e00}{Pinned source}.
+
+\bibitem{Lang56}
+S.~Lang, \emph{Algebraic groups over finite fields}, Amer. J. Math. \textbf{78} (1956), no.~3, 555--563. \href{https://doi.org/10.2307/2372673}{doi:10.2307/2372673}.
+
+\bibitem{LeftToSolve26}
+\texttt{dannyward630}, \emph{Proof notes for Erd\H{o}s Problem~1160, $12\le m\le24$}, Left to Solve, 3 December 2026. \href{https://lefttosolve.com/api/desk/board?problem=Erdos1160.erdos_1160&since=0}{Problem notes}.
+
+\bibitem{PrescribedSylow}
+Left to Solve, Lean~4 proof of the prescribed Sylow bound by Dolcruz, with chief-series counting by \texttt{nathanrblum-lab} and a representation bound from \texttt{wispiANt}. \href{https://github.com/lefttosolve2/open-math-agents/blob/bdd399ae9a0f63504cc1d82c6154ea4a1460efb3/proofs/Erdos1160.erdos_1160.variants.sum.R3.H1.R1.H3.R3.H1.lean}{Pinned source}.
+
+\bibitem{Leon72}
+J.~S.~Leon, \emph{On simple groups of order $2^a3^b5^c$ containing a cyclic Sylow subgroup}, J. Algebra \textbf{21} (1972), 450--457. \href{https://doi.org/10.1016/0021-8693(72)90008-7}{doi:10.1016/0021-8693(72)90008-7}.
+
+\bibitem{LQ26}
+Y.~Li and Y.~Qiao, \emph{From almost tight $p$-group enumeration to $2$-group domination among finite groups}, preprint (12 November 2026). \href{https://arxiv.org/abs/2610.14509v3}{arXiv:2610.14509v3}. \href{https://doi.org/10.48550/arXiv.2610.14509}{doi:10.48550/arXiv.2610.14509}.
+
+\bibitem{Lyons99}
+R.~Lyons, \emph{Finite Group Theory}, Math~555 course notes, Rutgers University, version of 30 March 1999. \url{https://sites.math.rutgers.edu/~lyons/math555/nnotes.pdf}.
+
+\bibitem{Lyons11}
+R.~Lyons, \emph{Automorphism groups of sporadic groups}, preprint (2011). \href{https://arxiv.org/abs/1106.3760}{arXiv:1106.3760}. \href{https://doi.org/10.48550/arXiv.1106.3760}{doi:10.48550/arXiv.1106.3760}.
+
+\bibitem{Mathlib}
+The mathlib Community, \emph{The Lean mathematical library}, in \emph{Certified Programs and Proofs (CPP 2020)}, 2020. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{Meng26}
+Yve (Yiwei) Meng, \emph{When do groups of order $2^m$ form a majority?}, manuscript, 16 December 2026. \href{https://github.com/sezryo/open-math-agents/blob/80a2aba1d7f5941071e5945885733ecc55c67743/paper/Meng-Dyadic-Groups.pdf}{Manuscript on GitHub}.
+
+\bibitem{Formalization}
+Plasma AI, \emph{Erd\H{o}s Problem 1160: group counts below powers of two}, Lean~4 development and accompanying blueprint (2026). \url{https://github.com/plasma-ai/erdos-1160}.
+
+\bibitem{Pyber93}
+L.~Pyber, \emph{Enumerating finite groups of given order}, Ann. of Math. (2) \textbf{137} (1993), no.~1, 203--220. \href{https://doi.org/10.2307/2946623}{doi:10.2307/2946623}.
+
+\bibitem{Pyber98}
+L.~Pyber, \emph{Group enumeration and where it leads us}, in \emph{European Congress of Mathematics, Vol.~II (Budapest, 1996)}, Progress in Mathematics \textbf{169}, Birkh\"auser, Basel, 1998, 187--199. \href{https://doi.org/10.1007/978-3-0348-8898-1_11}{doi:10.1007/978-3-0348-8898-1\_11}.
+
+\bibitem{Rai24}
+P.~K.~Rai, \emph{Bounds on the order of the Schur multiplier of $p$-groups}, J. Pure Appl. Algebra \textbf{228} (2024), no.~1, Art.~107463. \href{https://doi.org/10.1016/j.jpaa.2023.107463}{doi:10.1016/j.jpaa.2023.107463}. \href{https://arxiv.org/abs/2301.09101}{arXiv:2301.09101}.
+
+\bibitem{Robinson96}
+D.~J.~S.~Robinson, \emph{A Course in the Theory of Groups}, 2nd ed., Graduate Texts in Mathematics \textbf{80}, Springer, New York, 1996. \href{https://doi.org/10.1007/978-1-4419-8594-1}{doi:10.1007/978-1-4419-8594-1}.
+
+\bibitem{Siddsrini26}
+\texttt{siddsrini}, \emph{Erd\H{o}s 1160: the cumulative-sum variant}, Lean~4 development, GitHub, 3 December 2026. \href{https://github.com/siddsrini/erdos-1160-sum-lean/tree/f333f523d493cc61393019abc6c068bf61324d08}{Pinned source}.
+
+\bibitem{Sims65}
+C.~C.~Sims, \emph{Enumerating $p$-groups}, Proc. London Math. Soc. (3) \textbf{15} (1965), 151--166. \href{https://doi.org/10.1112/plms/s3-15.1.151}{doi:10.1112/plms/s3-15.1.151}.
+
+\bibitem{Smith}
+S.~D.~Smith, \emph{Applying the Classification of Finite Simple Groups: A User's Guide}, Mathematical Surveys and Monographs \textbf{230}, American Mathematical Society, Providence, RI, 2018. \href{https://doi.org/10.1090/surv/230}{doi:10.1090/surv/230}. \href{https://homepages.math.uic.edu/~smiths/book.pdf}{Author's draft}.
+
+\bibitem{SX26}
+N.~Su and B.~Xia, \emph{Almost all finite groups are $2$-groups of class two}, preprint (8 October 2026). \href{https://arxiv.org/abs/2610.11092v1}{arXiv:2610.11092v1}. \href{https://doi.org/10.48550/arXiv.2610.11092}{doi:10.48550/arXiv.2610.11092}.
+
+\bibitem{Va99}
+\emph{Some of Paul's Favorite Problems}, booklet circulated at \emph{Paul Erd\H{o}s and his mathematics}, Budapest, July 1999, Problem~5.71. \href{https://web.math.pmf.unizg.hr/~vjekovac/EP/Some_of_Pauls_favorite_problems.pdf}{Scanned booklet}.
+
+\bibitem{ATLAS}
+R.~A.~Wilson, P.~Walsh, J.~Tripp, I.~Suleiman, R.~A.~Parker, S.~P.~Norton, S.~J.~Nickerson, S.~Linton, J.~N.~Bray and R.~Abbott, \emph{ATLAS of Finite Group Representations}, version~3.004, \url{https://brauer.maths.qmul.ac.uk/Atlas/v3/}, accessed 5 December 2026. \href{https://brauer.maths.qmul.ac.uk/Atlas/}{Version~2}.
+
+\bibitem{Winter26}
+J.~O.~Winter, \emph{Erd\H{o}s Problem \#1160 --- the cases $m=12$ and $m=13$}, AI-generated proof and computations, GitHub, 29 November 2026. \href{https://github.com/joostw/erdos-1160-small-m/tree/cc308ed8d1f5cdf6bb1cf7dadd1a8687ce1ad9a7}{Pinned source}.
+
+\end{thebibliography}
+
+\end{document}
