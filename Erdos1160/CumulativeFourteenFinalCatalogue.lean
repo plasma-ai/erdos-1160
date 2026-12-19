@@ -49,30 +49,27 @@ private theorem remainingNonsolvableOrders_sum_le :
   rw [← sum_inter_add_sum_sdiff T properCatalogueRows f]
   omega
 
+private theorem two_mul_le_of_catalogue_bounds {x a b c d : ℕ}
+    (height : 2 * (0 + a) ≤ 7819138794020555101048928187140482824 →
+      2 * (0 + x) ≤ 7819138794020555101048928187140482824 + 1904928278300086354109952)
+    (hcross : a ≤ b + 42788784) (hrest : b ≤ c)
+    (hcat : c ≤ d + 128402630492583890910914760289)
+    (hfinal : d ≤ 3909569268607647057940573182612692339) :
+    2 * x ≤ 7819138794022460029327228273494592776 := by
+  have h := height (by omega)
+  omega
+
 /-- The exponent-fourteen comparison follows from the remaining nonsolvable and simple subtotals. -/
 theorem finiteCumulative_fifteen_of_final_catalogue
     (hfinal : (∑ n ∈ finalNonsolvableOrders, gWith (fun G => ¬ Group.IsSolvable G) n) +
       (∑ n ∈ finalSimpleOrders, gWith (fun G => IsSimpleGroup G) n) ≤
         3909569268607647057940573182612692339) : FiniteCumulative 15 := by
   apply finiteCumulative_fifteen_of_remaining_nonsolvable SeedThirteen.residual_sum_le_of_final_simple_counts
-  let S := ((nonsolvableResidual \ certifiedTransferOrders) \ excludedSylowOrders) \ smallSocleOrders
-  let T := S \ eightSocleRows
-  let f (n : ℕ) := gWith (fun G => ¬ Group.IsSolvable G) n
-  have hrest := sum_le_sum_of_subset (f := f) nonsolvableResidual_subset_remainingNonsolvableOrders
-  have hcross := nonsolvable_sum_le_sdiff_crossSylowOrders T
-  have hcat := remainingNonsolvableOrders_sum_le
-  change (∑ n ∈ remainingNonsolvableOrders, f n) ≤
-    (∑ n ∈ finalNonsolvableOrders, gWith (fun G => ¬ Group.IsSolvable G) n) +
-      (∑ n ∈ finalSimpleOrders, gWith (fun G => IsSimpleGroup G) n) +
-      128402630492583890910914760289 at hcat
-  change (∑ n ∈ T \ crossSylowOrders, f n) ≤ ∑ n ∈ remainingNonsolvableOrders, f n at hrest
-  change (∑ n ∈ T, f n) ≤ (∑ n ∈ T \ crossSylowOrders, f n) + 42788784 at hcross
-  have ht : 2 * (0 + ∑ n ∈ S \ eightSocleRows, f n) ≤
-      7819138794020555101048928187140482824 := by
-    change 2 * (0 + ∑ n ∈ T, f n) ≤ _
-    omega
-  have hfull := nonsolvable_weighted_sdiff_eightSocleRows S 0 _ ht
-  simpa only [zero_add] using hfull
+  exact two_mul_le_of_catalogue_bounds (nonsolvable_weighted_sdiff_eightSocleRows _ 0 _)
+    (nonsolvable_sum_le_sdiff_crossSylowOrders _)
+    (sum_le_sum_of_subset (f := gWith (fun G => ¬ Group.IsSolvable G))
+      nonsolvableResidual_subset_remainingNonsolvableOrders)
+    remainingNonsolvableOrders_sum_le hfinal
 
 end Erdos1160.SeedFourteen
 

@@ -412,11 +412,11 @@ review:
     cover all 41 selected theorems and the four-input pointwise theorem.
     For this source tree a clean Lean build and the axiom check passed,
     and Comparator accepted the 41 selected theorems with Lean's kernel.
-    Comparator ran on macOS without its sandbox. NanoDa did not finish
-    within the available memory, and con-ron and con-leche stopped at a
-    20 GB memory limit, so no second kernel has checked this source
-    tree. blueprint/verify.sh reproduced the reference logs for the
-    pointwise calculations.
+    Comparator ran on macOS without its sandbox. con-ron from Lean
+    4.37.0-rc2, run directly on the Comparator export, accepted the 41
+    selected theorems and everything they depend on. NanoDa and
+    con-leche were not run on this source tree. blueprint/verify.sh
+    reproduced the reference logs for the pointwise calculations.
     No independent review of the formalization has been recorded.
 
 alignment:

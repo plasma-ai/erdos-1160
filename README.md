@@ -1,6 +1,6 @@
 # Erdős Problem 1160: group counts below powers of two
 
-This Lean 4 project concerns [Erdős Problem 1160](https://www.erdosproblems.com/1160), as cataloged by Thomas F. Bloom. We give a computer-assisted proof and a partial Lean formalization. **The full result in Lean remains conditional.** A clean build and the axiom checks pass, and Comparator accepts the 41 compared theorems with Lean's kernel. No second kernel has checked them.
+This Lean 4 project concerns [Erdős Problem 1160](https://www.erdosproblems.com/1160), as cataloged by Thomas F. Bloom. We give a computer-assisted proof and a partial Lean formalization. **The full result in Lean remains conditional.** A clean build and the axiom checks pass, and Comparator accepts the 41 compared theorems with Lean's kernel. A second kernel, con-ron, also accepts them.
 
 Let `g(n)` count the isomorphism classes of finite groups of order `n`. The written proof establishes `g(n) ≤ g(2^m)` for every `m ≥ 0` and `1 ≤ n ≤ 2^m`, with strict inequality when `m ≥ 2` and `n < 2^m`. The written proof uses the classification of finite simple groups and presentation estimates from version 3 of Li and Qiao’s unrefereed preprint. Our proof has not been refereed. See also [Erdős Problems AI](https://erdosproblems.ai/wiki/problems/group_theory/E1160), Plasma AI’s wiki.
 

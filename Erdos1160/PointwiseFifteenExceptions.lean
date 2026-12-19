@@ -76,39 +76,42 @@ private theorem sum_known_caps :
     ∑ n ∈ fifteenCandidates, (knownSimpleCap n + properSocleCap n) ≤ 579 * 2 ^ 144 := by
   decide +kernel
 
+private theorem weighted_sum_le_of_caps {P K F : Finset ℕ} {w t c k p : ℕ → ℕ} {A B T : ℕ}
+    (hsub : P ⊆ K) (hc : ∑ n ∈ F, c n ≤ A) (hkp : ∑ n ∈ K, (k n + p n) ≤ B)
+    (hw : ∀ n ∈ P, w n ≤ 2) (ht : ∀ n ∈ P, t n ≤ c n + p n)
+    (hk : ∀ n ∈ P, n ∉ F → c n ≤ k n) (hT : 2 * (A + B) ≤ T) :
+    ∑ n ∈ P, w n * t n ≤ T := by
+  have he : ∑ n ∈ P, (if n ∈ F then c n else 0) ≤ A := by
+    rw [← sum_filter]
+    exact (sum_le_sum_of_subset (fun _ hn => (mem_filter.mp hn).2)).trans hc
+  have hsum : ∑ n ∈ P, 2 * ((if n ∈ F then c n else 0) + (k n + p n)) ≤ T := by
+    rw [← mul_sum, sum_add_distrib]
+    exact (Nat.mul_le_mul_left 2
+      (Nat.add_le_add he ((sum_le_sum_of_subset hsub).trans hkp))).trans hT
+  refine le_trans (sum_le_sum fun n hn => ?_) hsum
+  refine Nat.mul_le_mul (hw n hn) ((ht n hn).trans ?_)
+  rw [← Nat.add_assoc]
+  apply Nat.add_le_add_right
+  split
+  · exact Nat.le_add_right _ _
+  · next hn' => simpa using hk n hn hn'
+
 /-- The cumulative comparison follows from one aggregate bound on the simple groups. -/
 theorem cumulative_fifteen_of_remaining_total
     (h : (∑ n ∈ fifteenSimpleOrders, gWith (fun G => IsSimpleGroup G) n) ≤ 2 ^ 152) :
     ∑ n ∈ Ico 1 (2 ^ 15), g n < g (2 ^ 15) := by
   apply cumulative_fifteen_lt_of_remaining_inverse_fusion_subtotal
-  let c (n : ℕ) := gWith (fun G => IsSimpleGroup G) n
-  let b (n : ℕ) := knownSimpleCap n + properSocleCap n
-  let extra (n : ℕ) := if n ∈ fifteenSimpleOrders then c n else 0
-  have hsub : fifteenPointwiseNonsolvableOrders ⊆ fifteenCandidates :=
-    fun _ hn => (fifteen_candidate_of_remaining hn).1
-  have hb : ∑ n ∈ fifteenPointwiseNonsolvableOrders, b n ≤ 579 * 2 ^ 144 :=
-    (sum_le_sum_of_subset hsub).trans sum_known_caps
-  have he : ∑ n ∈ fifteenPointwiseNonsolvableOrders, extra n ≤ 2 ^ 152 := by
-    unfold extra
-    rw [← sum_filter]
-    exact (sum_le_sum_of_subset (fun _ hn => (mem_filter.mp hn).2)).trans h
-  have hsum :
-      ∑ n ∈ fifteenPointwiseNonsolvableOrders, 2 * (extra n + b n) ≤
-        38422369760812955181901706144845408621067417638 := by
-    rw [← mul_sum, sum_add_distrib]
-    exact (Nat.mul_le_mul_left 2 (Nat.add_le_add he hb)).trans (by decide +kernel)
-  refine le_trans (sum_le_sum fun n hn => ?_) hsum
-  obtain ⟨hc, hp, hne⟩ := fifteen_candidate_of_remaining hn
-  have hw : dyadicRowWeight 13 n ≤ 2 := by
+  rw [← fifteenPointwiseNonsolvableOrders]
+  refine weighted_sum_le_of_caps (w := dyadicRowWeight 13)
+    (c := gWith (fun G => IsSimpleGroup G)) (k := knownSimpleCap) (p := properSocleCap)
+    (fun _ hn => (fifteen_candidate_of_remaining hn).1) h sum_known_caps
+    (fun n hn => ?_) (fun n hn => ?_) (fun _ hn hn' => simple_count_le_of_not_mem hn hn')
+    (by decide +kernel)
+  · obtain ⟨_, _, hne⟩ := fifteen_candidate_of_remaining hn
     rw [dyadicRowWeight, ite_eq_right (show n ≠ 3 * 2 ^ 13 from hne)]
     split <;> decide
-  refine Nat.mul_le_mul hw ((single_socle_le_simple_add_proper_cap hc hp).trans ?_)
-  unfold b extra
-  rw [← Nat.add_assoc]
-  apply Nat.add_le_add_right
-  split
-  · exact Nat.le_add_right _ _
-  · next hn' => simpa using simple_count_le_of_not_mem hn hn'
+  · obtain ⟨hc, hp, _⟩ := fifteen_candidate_of_remaining hn
+    exact single_socle_le_simple_add_proper_cap hc hp
 
 /-- A bound of `2^152` on the simple group count at the listed order implies
 the strict cumulative comparison at exponent fifteen. -/

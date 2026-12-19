@@ -19,6 +19,20 @@ open Finset
 
 namespace Erdos1160.SeedThirteen
 
+private theorem family_subtotals_of_bounds (f b capC capX : ℕ → ℕ) (S N C T X : Finset ℕ)
+    (hC : ∀ n ∈ C, f n ≤ capC n) (hT : ∀ n ∈ T, b n = 0) (hX : ∀ n ∈ X, b n ≤ capX n)
+    (hcapC : ∑ n ∈ C, capC n = 506977044039339253380740478)
+    (hcapX : ∑ n ∈ X, capX n = 12551212326479768039906880)
+    (h : (∑ n ∈ S \ C, f n) + (∑ n ∈ (N \ T) \ X, b n) ≤ 7561843592449194226941800892) :
+    (∑ n ∈ S, f n) + (∑ n ∈ N, b n) ≤ 8081371848815013248362448250 := by
+  have hs := remove_bounded_orders S C f capC hC
+  have hzero := remove_bounded_orders N T b (fun _ => 0) fun n hn => (hT n hn).le
+  have hsixty := remove_bounded_orders (N \ T) X b capX hX
+  rw [hcapC] at hs
+  rw [hcapX] at hsixty
+  simp only [sum_const_zero, add_zero] at hzero
+  exact add_subtotals hs hzero hsixty h
+
 private theorem family_subtotals_of_covered_orders
     (h : (∑ n ∈ remainingSolvableOrders, gWith (fun G => Group.IsSolvable G) n) +
       (∑ n ∈ remainingNonsolvableOrders, gWith (fun G => ¬ Group.IsSolvable G) n) ≤
@@ -26,18 +40,12 @@ private theorem family_subtotals_of_covered_orders
     (∑ n ∈ solvableResidual, gWith (fun G => Group.IsSolvable G) n) +
       (∑ n ∈ nonsolvableResidual, gWith (fun G => ¬ Group.IsSolvable G) n) ≤
         8081371848815013248362448250 := by
-  let f (n : ℕ) := gWith (fun G => Group.IsSolvable G) n
-  let b (n : ℕ) := gWith (fun G => ¬ Group.IsSolvable G) n
-  have hs := remove_bounded_orders solvableResidual coveredSolvableOrders f coveredSolvableCap
+  rw [remainingSolvableOrders, remainingNonsolvableOrders] at h
+  exact family_subtotals_of_bounds _ _ _ _ _ _ _ _ _
     (fun _ hn => solvable_le_of_mem_coveredSolvableOrders hn)
-  have hzero := remove_bounded_orders nonsolvableResidual transferZeroOrders b (fun _ => 0)
-    (fun _ hn => (nonsolvable_eq_zero_of_mem_transferZeroOrders hn).le)
-  have hsixty := remove_bounded_orders (nonsolvableResidual \ transferZeroOrders) singleSixtyOrders
-    b coveredSingleSixtyCap (fun _ hn => nonsolvable_le_of_mem_singleSixtyOrders hn)
-  rw [solvable_subtotal] at hs
-  rw [single_sixty_subtotal] at hsixty
-  simp only [sum_const_zero, add_zero] at hzero
-  exact add_subtotals hs hzero hsixty h
+    (fun _ hn => nonsolvable_eq_zero_of_mem_transferZeroOrders hn)
+    (fun _ hn => nonsolvable_le_of_mem_singleSixtyOrders hn)
+    solvable_subtotal single_sixty_subtotal h
 
 /-- The upper-interval residual cost at exponent thirteen, also used to
 bound the prefix of the comparison at exponent fourteen. -/

@@ -78,4 +78,32 @@ theorem nonsolvable_le_sum_of_radical_quotient_cost {n fuel : ℕ} (hn : 0 < n)
   rw [gWith_radical_quotient_order_self] at h'
   exact h'.trans (Nat.mul_le_mul_right _ (hB d hd))
 
+/-- When the order itself is an admissible radical quotient order, its multiplier is one
+and its bound separates from the charges at the proper orders. -/
+theorem nonsolvable_le_add_sum_of_radical_quotient_cost {n fuel s x : ℕ} (hn : 0 < n)
+    (D : Finset ℕ) (C : ℕ → ℕ) (hnD : n ∉ D)
+    (hcov : ∀ G : FiniteGrp.{0}, Nat.card G = n → ¬ Group.IsSolvable G →
+      Nat.card (G ⧸ solvableRadical G) ∈ insert n D)
+    (hself : gWith (fun G => solvableRadical G = ⊥) n ≤ s + x)
+    (hC : ∀ d ∈ D, gWith (fun G => solvableRadical G = ⊥) d ≤ C d)
+    (hu : ∀ d ∈ D, n ≤ 2 ^ fuel * d) :
+    gWith (fun G => ¬ Group.IsSolvable G) n ≤
+      s + (x + ∑ d ∈ D, C d * refinedRadicalChiefLiftMultiplier d fuel n) := by
+  have hne (d : ℕ) (hd : d ∈ D) : d ≠ n := fun he => hnD (he ▸ hd)
+  have hl := nonsolvable_le_sum_of_radical_quotient_cost (fuel := fuel) hn (insert n D)
+    (fun d => if d = n then s + x else C d) hcov
+    (fun d hd => by
+      rcases mem_insert.mp hd with he | h
+      · simpa [he] using hself
+      · simpa [hne d h] using hC d h)
+    (fun d hd => by
+      rcases mem_insert.mp hd with he | h
+      · exact he ▸ Nat.le_mul_of_pos_left _ (Nat.pow_pos (by decide))
+      · exact hu d h)
+  have he : refinedRadicalChiefLiftMultiplier n fuel n = 1 := by
+    cases fuel <;> simp [refinedRadicalChiefLiftMultiplier, radicalChiefLiftMultiplier]
+  rw [sum_insert hnD, ite_eq_left rfl, he, mul_one, Nat.add_assoc] at hl
+  refine hl.trans (Nat.add_le_add_left (Nat.add_le_add_left (sum_le_sum fun d hd => ?_) _) _)
+  rw [ite_eq_right (hne d hd)]
+
 end Erdos1160

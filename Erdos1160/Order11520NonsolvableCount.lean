@@ -156,7 +156,6 @@ theorem gWith_order11520_nonsolvable_le :
     split
     · exact le_min (properTerminalCap_sound ‹_›) hh
     · exact hh
-  let B (d : ℕ) := if d = n then gWith (fun G => IsSimpleGroup G) n + (∑ s ∈ S.filter (· ∣ n), order11520Cap s * (order11520Aut s / s) ^ (n / s).primeFactorsList.length) else order11520RadicalCap S d
   have hcov (G : FiniteGrp.{0}) (hG : Nat.card G = n) (hns : ¬ Group.IsSolvable G) :
       Nat.card (G ⧸ solvableRadical G) ∈ insert n D :=
     single_socle_terminal_of_aut_divisor (S := insert n S) (fun H hi hs h => mem_insert.mpr (hc H hi hs h))
@@ -166,17 +165,9 @@ theorem gWith_order11520_nonsolvable_le :
         · refine Or.inr (hD _ (socleFactoredDivisors_eq n ▸ Nat.mem_divisors.mpr ⟨hd,hn0.ne'⟩) he ?_)
           exact ⟨_,(mem_insert.mp hm).resolve_left (fun h => he (Nat.dvd_antisymm hd (h ▸ hh))),hh⟩))
       hpair G hG hns
-  have hl := nonsolvable_le_sum_of_radical_quotient_cost (fuel := fuel) hn0 (insert n D) B hcov
-    (fun d hd => by rcases mem_insert.mp hd with rfl | h
-                    · simpa [B] using hself
-                    · simpa [B,(hdn _ h).2.2.1] using hproper _ h)
-    (fun d hd => by rcases mem_insert.mp hd with rfl | h
-                    · exact Nat.le_mul_of_pos_left _ (Nat.pow_pos (by decide))
-                    · exact (hdn _ h).2.2.2)
-  rw [sum_insert (fun h => (hdn _ h).2.2.1 rfl)] at hl
-  have he : refinedRadicalChiefLiftMultiplier n fuel n = 1 := by
-    cases fuel <;> simp [refinedRadicalChiefLiftMultiplier, radicalChiefLiftMultiplier]
-  simp only [B,ite_eq_left rfl,he,mul_one] at hl
+  have hl := nonsolvable_le_add_sum_of_radical_quotient_cost (fuel := fuel) hn0 D
+    (order11520RadicalCap S) (fun h => (hdn _ h).2.2.1 rfl) hcov hself hproper
+    (fun d hd => (hdn _ hd).2.2.2)
   have hlower : gWith (fun G => IsSimpleGroup G) n ≤
       gWith (fun G => IsSimpleGroup G ∧ (Nat.card (Sylow 5 G) = 96 ∨ Nat.card (Sylow 5 G) = 576)) 11520 := by
     apply Higman.gWith_le_of_order_cover
@@ -190,13 +181,6 @@ theorem gWith_order11520_nonsolvable_le :
     rw [hG] at hp
     have he' := (Nat.dvd_prime hp).mp (by decide : 2 ∣ 11520)
     omega
-  have hsumb : (∑ d ∈ D, B d * refinedRadicalChiefLiftMultiplier d fuel n) =
-      ∑ d ∈ D, order11520RadicalCap S d * refinedRadicalChiefLiftMultiplier d fuel n := by
-    apply sum_congr rfl
-    intro d hd
-    simp [B,(hdn _ hd).2.2.1]
-  rw [hsumb] at hl
-  rw [Nat.add_assoc] at hl
   exact hl.trans (Nat.add_le_add hlower (by decide +kernel))
 
 end Erdos1160.SeedFourteen
