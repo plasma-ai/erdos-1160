@@ -2,7 +2,7 @@
 
 This Lean 4 project concerns [Erdős Problem 1160](https://www.erdosproblems.com/1160), as cataloged by Thomas F. Bloom. We give a computer-assisted proof and a partial Lean formalization. **The full result in Lean remains conditional.** A clean build and the axiom checks pass, and Comparator accepts the 41 compared theorems with Lean's kernel. A second kernel, con-ron, also accepts them.
 
-Let `g(n)` count the isomorphism classes of finite groups of order `n`. The written proof establishes `g(n) ≤ g(2^m)` for every `m ≥ 0` and `1 ≤ n ≤ 2^m`, with strict inequality when `m ≥ 2` and `n < 2^m`. The written proof uses the classification of finite simple groups and presentation estimates from version 3 of Li and Qiao’s unrefereed preprint. Our proof has not been refereed. See also [Erdős Problems AI](https://erdosproblems.ai/wiki/problems/group_theory/E1160), Plasma AI’s wiki.
+Let `g(n)` count the isomorphism classes of finite groups of order `n`. The written proof establishes `g(n) ≤ g(2^m)` for every `m ≥ 0` and `1 ≤ n ≤ 2^m`, with strict inequality when `m ≥ 2` and `n < 2^m`. The written proof is Plasma AI’s and has not been refereed. It uses the classification of finite simple groups and presentation estimates from version 3 of Li and Qiao’s unrefereed preprint. See also [Erdős Problems AI](https://erdosproblems.ai/wiki/problems/group_theory/E1160), Plasma AI’s wiki.
 
 Write `n = 2^a q` with `q` odd. The strict cumulative comparison says that the sum of all counts at positive orders below `2^m` is less than `g(2^m)`. It implies strict pointwise comparison at each of those orders. In the table, `D` means `4a + 16 ≤ 3m` or both `m ≥ 27` and `4a + 12 ≤ 3m`.
 
@@ -30,13 +30,15 @@ From exponent 331 the proof sums over families of odd parts. The fourth Lean inp
 
 ## Literature and scope
 
-Plasma AI makes no claim about priority. The weak inequality appears in Problem 5.71 of the 1999 Budapest booklet. Blackburn, Neumann and Venkataraman ask for strictness in Question 22.16 and credit Pantelidakis with the odd case from exponent 3619. [Budapest booklet](https://web.math.pmf.unizg.hr/~vjekovac/EP/Some_of_Pauls_favorite_problems.pdf) · [Enumeration of Finite Groups, Chapter 22](https://doi.org/10.1017/CBO9780511542756.023)
+The weak inequality appears in Problem 5.71 of the 1999 Budapest booklet. Blackburn, Neumann and Venkataraman ask for strictness in Question 22.16 and credit Pantelidakis with the odd case from exponent 3619. [Budapest booklet](https://web.math.pmf.unizg.hr/~vjekovac/EP/Some_of_Pauls_favorite_problems.pdf) · [Enumeration of Finite Groups, Chapter 22](https://doi.org/10.1017/CBO9780511542756.023)
 
-Su and Xia and, independently, Li and Qiao prove the strict cumulative comparison for sufficiently large exponents without an explicit threshold. We use presentation estimates from Li and Qiao's version 3, which they describe as a work in progress. [Su–Xia, Theorem 1.1 and Corollary 8.10](https://arxiv.org/html/2610.11092v1) · [Li–Qiao, Corollaries 1.5 and 15.11 and Proposition 14.5](https://arxiv.org/html/2610.14509v3)
+**Earlier work the proof uses.** The written proof uses the classification of finite simple groups, Higman's construction for the lower bound on `g(2^m)`, Max Horn's compilation of group counts, Burrell's counts at orders 1024 and `3^9`, and presentation estimates from version 3 of Li and Qiao's preprint, which they describe as a work in progress. The Lean development also uses the vendored and adapted code listed under Publication layout. [Li–Qiao, version 3](https://arxiv.org/html/2610.14509v3) · [Horn's compilation](https://groups.quendi.de/) · [Burrell, order 1024](https://davidburrell.github.io/GRPS1024/doc/chap2_mj.html) · [Burrell, order 3^9](https://doi.org/10.1080/00927872.2023.2169706)
+
+**Other earlier results.** Su and Xia and, independently, Li and Qiao prove the strict cumulative comparison for sufficiently large exponents without an explicit threshold. [Su–Xia, Theorem 1.1 and Corollary 8.10](https://arxiv.org/html/2610.11092v1) · [Li–Qiao, Corollaries 1.5 and 15.11 and Proposition 14.5](https://arxiv.org/html/2610.14509v3)
 
 Earlier computations include White's cumulative check at 11, Jack's results through 11, Winter's pointwise comparison through 13 and proof notes by `dannyward630` for each exponent from 12 through 24. We have not independently checked those notes. [White](https://www.erdosproblemaday.com/day/1160-group-count-m11) · [Jack](https://www.erdosproblems.com/forum/thread/1160#post-8713) · [Winter](https://github.com/joostw/erdos-1160-small-m/tree/cc308ed8d1f5cdf6bb1cf7dadd1a8687ce1ad9a7) · [Left to Solve, problem notes](https://lefttosolve.com/api/desk/board?problem=Erdos1160.erdos_1160&since=0)
 
-Guillabert and Camelo give a separate pointwise argument for all exponents. Heugh gives a computer-assisted argument for the weak pointwise inequality at every exponent. Meng gives a strict cumulative argument from exponent 7, derives the full pointwise comparison and corrects the converse in Guillabert and Camelo’s Lemma 3.3. We have not independently verified these three manuscripts in full. [Guillabert and Camelo](https://github.com/max-otc/crx-erdos-1160/blob/55adde401cba48c5834bb3d6121f05151de1561f/paper/erdos-1160.pdf) · [Heugh, version 5](https://doi.org/10.5281/zenodo.24912759) · [Meng, §3.1](https://github.com/sezryo/open-math-agents/blob/80a2aba1d7f5941071e5945885733ecc55c67743/paper/Meng-Dyadic-Groups.pdf)
+Guillabert and Camelo give a separate pointwise argument for all exponents. Heugh gives a computer-assisted argument for the weak pointwise inequality at every exponent. Meng gives a strict cumulative argument from exponent 7, derives the full pointwise comparison and corrects the converse in Guillabert and Camelo’s Lemma 3.3. We have not independently verified these three manuscripts in full. Our written proof is independent of all three. [Guillabert and Camelo](https://github.com/max-otc/crx-erdos-1160/blob/55adde401cba48c5834bb3d6121f05151de1561f/paper/erdos-1160.pdf) · [Heugh, version 5](https://doi.org/10.5281/zenodo.24912759) · [Meng, §3.1](https://github.com/sezryo/open-math-agents/blob/80a2aba1d7f5941071e5945885733ecc55c67743/paper/Meng-Dyadic-Groups.pdf)
 
 Tetrick and Flock and, separately, `siddsrini` released Lean proofs of the eventual weak cumulative inequality. [Tetrick and Flock](https://github.com/manintheandes/erdos-1160-sum/tree/14f67e5137c1195e29519fb540ad6125e7b765ea) · [siddsrini](https://github.com/siddsrini/erdos-1160-sum-lean/tree/f333f523d493cc61393019abc6c068bf61324d08)
 
@@ -70,11 +72,11 @@ The supplementary involution and order-eight Frattini profile generators require
 
 `blueprint/assets/simple_orders.py` computes orders and outer automorphism orders for 241 simple types below `2^29`. The check in `blueprint/chief_terminals.md` compares them with Thomas Breuer’s [Simple Groups by Group Order](https://www.math.rwth-aachen.de/homes/Thomas.Breuer/ctbllib/ctbltoc/views/simplebyorder.html).
 
-Every Lean file starts with `module`. The project uses `public import` for re-exports and plain `import` for other imports. The vendored files keep their upstream imports and sections. No file imports all of Mathlib. Finite checks use `decide` or `decide +kernel`. No proof uses `native_decide`.
+In Lean, finite checks use `decide` or `decide +kernel`. No proof uses `native_decide`.
 
 `formalization.yaml` records the mathematical sources, authorship, AI use, source fidelity, and review status for a registry submission.
 
-`scripts/` also holds the unchanged checks from the [Palomar template](https://github.com/PalomarRegistry/PalomarTemplate). `check-lean-sources.py` checks module headers and the 10,000-line limit, `validate-formalization.rb` checks `formalization.yaml`, and `verify-comparator.sh` runs Comparator with NanoDa and con-ron on Linux with `bwrap`. Palomar runs con-ron separately. A rejection fails the check. A recognized support or capacity limit produces a warning.
+`scripts/` also holds the unchanged checks from the [Palomar template](https://github.com/PalomarRegistry/PalomarTemplate).
 
 The Lean and Mathlib versions are fixed by `lean-toolchain`, `lakefile.toml`, and `lake-manifest.json`.
 
