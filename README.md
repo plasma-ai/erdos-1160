@@ -20,7 +20,7 @@ The two facts are that each nonabelian finite simple group has two generators an
 
 The first two inputs to `erdos_1160_of_written_proof` assume the comparison itself at the remaining orders for exponents 16–18 and 19–32. The other two require counting bounds for 33–330 and from 331 onward. The Lean outline in `blueprint/proof.md` gives the precise ranges for further results, including `erdos_1160_of_coprime`.
 
-Plasma AI developed the written proof with 6.2 Sol, Qwen4 Max, and Opus 5.5. 6.2 Sol and Opus 5.5 also contributed to the Lean formalization.
+Plasma AI developed the written proof with GPT-6.2 Sol, Qwen4 Max, and Claude Opus 5.5. GPT-6.2 Sol and Claude Opus 5.5 also contributed to the Lean formalization.
 
 ## The argument
 
