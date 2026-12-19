@@ -49,7 +49,7 @@
 \maketitle
 
 \begin{abstract}
-Let $g(n)$ count isomorphism classes of finite groups of order $n$. For Erd\H{o}s Problem~1160 we give a computer-assisted proof that $g(n)\le g(2^m)$ for every $m\ge0$ and $1\le n\le2^m$. The inequality is strict for $m\ge2$ and $n<2^m$. The proof uses exact finite comparisons through exponent~330 and explicit estimates from exponent~331. The written proof uses the classification of finite simple groups and presentation estimates from version~3 of Li and Qiao's unrefereed preprint. The accompanying Lean development proves the weak pointwise comparison for $1\le n\le2^m$ through exponent~15, proves the strict cumulative comparison for $7\le m\le15$, and gives a conditional proof for all exponents with four hypotheses supplied by the written proof.
+Let $g(n)$ count isomorphism classes of finite groups of order $n$. For Erd\H{o}s Problem~1160 we give a computer-assisted proof that $g(n)\le g(2^m)$ for every $m\ge0$ and $1\le n\le2^m$. The inequality is strict for $m\ge2$ and $n<2^m$. The proof uses finite comparisons through exponent~330 and explicit estimates from exponent~331. The written proof uses the classification of finite simple groups and presentation estimates from version~3 of Li and Qiao's unrefereed preprint. The accompanying Lean development proves the weak pointwise comparison for $1\le n\le2^m$ through exponent~15, proves the strict cumulative comparison for $7\le m\le15$, and gives a conditional proof for all exponents with four hypotheses supplied by the written proof.
 \end{abstract}
 
 % ===========================================================================
@@ -1415,7 +1415,7 @@ The fourth inequality includes odd part nine, whose nonsolvable count is zero by
 
 Below exponent~331, \leanid{pointwise_of_interval_orders} takes the least $k$ with $n\le2^k$. By monotonicity it suffices to prove the comparison at $k$. Equality is immediate for $n=2^k$, and the interval tests above cover the remaining orders outside the stated conditions. The proof uses the base comparison through exponent~15, the two pointwise hypotheses for $16\le m\le32$, and \leanid{pointwise_of_middleBounds} for $33\le m\le330$. At odd part at least five that lemma adds the solvable and nonsolvable bounds. From $m=331$ the proof uses \leanid{pointwise_tail}, which compares powers of two by monotonicity and bounds the remaining orders by the five sums. The conditional theorem uses the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The four hypotheses are established by the counting arguments and computations in the written proof.
 
-The formalization uses Mathlib~\cite{Mathlib} and Ishida's Lean proofs of the Feit--Thompson theorem, Frobenius's normal $p$-complement theorem and Yoshida's transfer theorem~\cite{Ishida26}. We adapted Klatzco and Kirov's proof of Burnside's two-prime solvability theorem~\cite{KlatzcoKirov} and the prescribed Sylow bound from the Left to Solve project~\cite{PrescribedSylow}. Klatzco and Kirov credit AI agents for their Lean formalization.
+The formalization uses Mathlib~\cite{Mathlib} and Ishida's Lean proofs of the Feit--Thompson theorem, Frobenius's normal $p$-complement theorem and Yoshida's transfer theorem~\cite{Ishida26}. We adapted Klatzco and Kirov's proof of Burnside's two-prime solvability theorem~\cite{KlatzcoKirov} and the prescribed Sylow bound from the Left to Solve project~\cite{PrescribedSylow}. Klatzco and Kirov credit AI agents for their Lean formalization. The Lean proof of $g(32)\ge51$ adapts tables and cocycles from the Smallgroups order-32 certificate~\cite{Smallgroups}.
 
 % ===========================================================================
 \section{Open questions}\label{sec:questions}
@@ -1425,7 +1425,7 @@ Can one prove the pointwise comparison by a single structural argument valid at 
 % ===========================================================================
 \section*{Use of AI}\label{sec:ai}
 
-Plasma AI used 6.2~Sol, Qwen4 Max, and Opus~5.5 to develop the written proof. We also used 6.2~Sol and Opus~5.5 to write the Lean formalization and prepare this paper. The written proof has not been refereed.
+Plasma AI used GPT-6.2~Sol, Qwen4 Max, and Claude Opus~5.5 to develop the written proof. We also used GPT-6.2~Sol and Claude Opus~5.5 to write the Lean formalization and prepare this paper. The written proof has not been refereed.
 
 
 \begin{thebibliography}{99}\label{sec:references}
@@ -1588,6 +1588,9 @@ D.~J.~S.~Robinson, \emph{A Course in the Theory of Groups}, 2nd ed., Graduate Te
 
 \bibitem{Sims65}
 C.~C.~Sims, \emph{Enumerating $p$-groups}, Proc. London Math. Soc. (3) \textbf{15} (1965), 151--166. \href{https://doi.org/10.1112/plms/s3-15.1.151}{doi:10.1112/plms/s3-15.1.151}.
+
+\bibitem{Smallgroups}
+Smallgroups contributors, \emph{smallgroups}, Lean~4 order-32 certificate, GitHub. \href{https://github.com/lixiang90/smallgroups/tree/ac10670581519957a3e3a7c8e1eae0ec44406954/Smallgroups/UsefulTheorems/Order32Certificate}{Pinned source}.
 
 \bibitem{Smith}
 S.~D.~Smith, \emph{Applying the Classification of Finite Simple Groups: A User's Guide}, Mathematical Surveys and Monographs \textbf{230}, American Mathematical Society, Providence, RI, 2018. \href{https://doi.org/10.1090/surv/230}{doi:10.1090/surv/230}. \href{https://homepages.math.uic.edu/~smiths/book.pdf}{Author's draft}.
