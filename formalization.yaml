@@ -7,12 +7,16 @@ project:
     A Lean proof of the pointwise comparison g(n) ≤ g(2^m) for 1 ≤ n ≤ 2^m
     through m = 15 and of the strict cumulative comparison for 7 ≤ m ≤ 15.
     Here g(n) counts isomorphism classes of groups of order n.
+    At every exponent Lean proves the pointwise comparison for orders
+    divisible by none of 12, 32, 56 and 80 and for orders with at most
+    five prime factors counted with multiplicity.
     From m = 35740, Lean proves the strict cumulative comparison for all
     solvable groups together with the nonsolvable groups whose orders
     have odd part q satisfying 7q ≤ m⌊log₂ m⌋. Two explicit
     simple group hypotheses give the full comparison in that range of m.
-    The computer-assisted written proof covers all exponents and gives
-    strict inequality when m ≥ 2 and 1 ≤ n < 2^m. It uses the classification
+    Plasma AI's computer-assisted written proof covers all exponents and
+    gives strict inequality when m ≥ 2 and 1 ≤ n < 2^m. The proof has
+    not been refereed. It uses the classification
     of finite simple groups and presentation estimates from version 3 of
     Li and Qiao's unrefereed preprint. The full result in Lean remains
     conditional on four inputs from the written proof.
@@ -200,6 +204,8 @@ sources:
     note: >-
       Manuscript dated 4 December 2026. It gives a computer-assisted
       argument for all exponents. We have not checked it in full.
+      Plasma AI's written proof of the pointwise comparison is
+      independent of it.
   - title: "A computer-assisted proof of Erdős Problem 1160"
     authors: ["Aydin Heugh"]
     id: "https://doi.org/10.5281/zenodo.24912759"
@@ -208,6 +214,8 @@ sources:
     note: >-
       Version 5 gives a computer-assisted argument for the weak pointwise
       inequality at every exponent. We have not checked it in full.
+      Plasma AI's written proof of the pointwise comparison is
+      independent of it.
   - title: "When do groups of order 2^m form a majority?"
     authors: ["Yve (Yiwei) Meng"]
     id: "https://github.com/sezryo/open-math-agents/blob/80a2aba1d7f5941071e5945885733ecc55c67743/paper/Meng-Dyadic-Groups.pdf"
@@ -215,9 +223,12 @@ sources:
     relationship: "background"
     note: >-
       Manuscript dated 16 December 2026. It gives a separate argument
-      for the strict cumulative comparison for m ≥ 7. Section 3.1 supplies
+      for the strict cumulative comparison for m ≥ 7 and derives the
+      pointwise comparison from it. Section 3.1 supplies
       a quadratic correction to the map in Guillabert and Camelo's
       Lemma 3.3. We have not checked the manuscript in full.
+      Plasma AI's written proof of the pointwise comparison is
+      independent of it.
   - title: "Probabilistic generation of finite simple groups"
     authors: ["Robert M. Guralnick", "William M. Kantor"]
     id: "https://doi.org/10.1006/jabr.2000.8357"
@@ -234,9 +245,13 @@ sources:
     authors: ["Plasma AI"]
     id: "https://github.com/plasma-ai/erdos-1160"
     location: "blueprint/proof.md"
-    type: "original-proof"
-    relationship: "other"
-    note: "The computer-assisted written proof and its computations cover all exponents. The proof has not been refereed."
+    type: "other"
+    relationship: "formalizes"
+    note: >-
+      Plasma AI's computer-assisted written proof and its computations
+      cover all exponents. The proof has not been refereed. Lean
+      formalizes part of it. The full result in Lean remains conditional
+      on four inputs from this proof.
   - title: "Group counts below powers of two"
     authors: ["Plasma AI"]
     id: "https://github.com/plasma-ai/erdos-1160"
@@ -308,9 +323,9 @@ status:
   scope: >-
     Comparator selects 41 theorems. They include the comparison through
     m = 15 and the strict cumulative comparisons for 7 ≤ m ≤ 15.
-    At every exponent the pointwise comparison holds, in particular,
-    for orders divisible by none of 12, 32, 56 and 80 and for orders
-    with at most five prime factors counted with multiplicity. Other
+    At every exponent they prove the pointwise comparison for orders
+    divisible by none of 12, 32, 56 and 80 and for orders with at most
+    five prime factors counted with multiplicity. Other
     results include the restricted cumulative comparison from m = 35740,
     doubling, strict dyadic monotonicity and Li and Qiao's refinement
     of Higman's lower bound. Three selected implications have explicit
@@ -370,7 +385,12 @@ automation:
       models: ["claude-opus-5-5"]
       framework: "Claude Code"
       tool_setup: "Lean 4.35.0, Mathlib, Lake, and Comparator."
-      prompting_notes: "Claude Opus 5.5 contributed to the Lean reduction and table checks."
+      prompting_notes: "Claude Opus 5.5 wrote most of the Lean development."
+    - method: "agent"
+      models: ["claude-fable-5-2"]
+      framework: "Claude Code"
+      tool_setup: "Lean 4.35.0, Mathlib, Lake, and Comparator, with con-ron from Lean 4.37.0-rc2."
+      prompting_notes: "Claude Fable 5.2 restructured four proofs so that con-ron accepts them, and Claude Opus 5.5 restructured a fifth. Claude Fable 5.2 also ran the build and kernel checks recorded under review."
     - method: "agent"
       models: ["gpt-6.2-sol"]
       framework: "Codex"
@@ -407,15 +427,18 @@ review:
   status: "self-assessed"
   reviewers: []
   notes: >-
-    Challenge.lean contains 41 intentional uses of sorry, one for each
-    compared theorem. The axiom guards in scripts/StatementCheck.lean
-    cover all 41 selected theorems and the four-input pointwise theorem.
-    For this source tree a clean Lean build and the axiom check passed,
-    and Comparator accepted the 41 selected theorems with Lean's kernel.
-    Comparator ran on macOS without its sandbox. con-ron from Lean
-    4.37.0-rc2, run directly on the Comparator export, accepted the 41
-    selected theorems and everything they depend on. NanoDa and
-    con-leche were not run on this source tree. blueprint/verify.sh
+    The human project lead checked the statements in Challenge.lean
+    against the problem and confirmed that they formalize the claimed
+    results. Challenge.lean contains 41 intentional uses of sorry, one
+    for each compared theorem. The axiom guards in
+    scripts/StatementCheck.lean cover all 41 selected theorems and the
+    four-input pointwise theorem. For the Lean sources in this tree a
+    clean Lean build and the axiom check passed. Comparator, run on
+    macOS without its sandbox, accepted the 41 selected theorems with
+    Lean's kernel. con-ron from Lean 4.37.0-rc2, run directly on the
+    Comparator export, accepted them and everything they depend on.
+    NanoDa and con-leche were not run on these sources; NanoDa ran out
+    of memory on an earlier version of them. blueprint/verify.sh
     reproduced the reference logs for the pointwise calculations.
     No independent review of the formalization has been recorded.
 
@@ -587,4 +610,4 @@ alignment:
       module: "Solution"
       status: "proved"
 
-acknowledgements: "Mathlib, the Formal Conjectures authors, the OddOrder contributors, Max Horn's group-count table, and the authors of the cited mathematical sources."
+acknowledgements: "Mathlib, the Formal Conjectures authors, the OddOrder contributors, Ian Klatzco and Rado Kirov, the Left to Solve contributors, the Smallgroups contributors, Max Horn's group-count table, and the authors of the cited mathematical sources."
