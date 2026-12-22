@@ -12,6 +12,12 @@ public import Mathlib.Data.Set.Card
 Formal Conjectures. `gWith P n` counts only the classes of groups that
 satisfy `P`; the solvable and nonsolvable counts split one odd part
 in the effective tail.
+
+The code of `g` is copied verbatim from `formal-conjectures`
+(`FormalConjectures/ErdosProblems/1160.lean` at commit
+`9097e2f90e66d2f6244209cb1c07f7120d17ec53`, Copyright 2026 The Formal
+Conjectures Authors, under the Apache License 2.0). Its docstring is
+shortened, and `gWith` is adapted from `g`.
 -/
 
 @[expose] public section
