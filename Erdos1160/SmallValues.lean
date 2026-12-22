@@ -9,6 +9,11 @@ These values show that the definition of `g` is not vacuous: there are no
 groups of order zero, one group of each prime order, and at least two groups
 of order four. Together they prove the pointwise comparison for `m ≤ 2`
 without any hypothesis.
+
+`g_zero` and its proof are adapted from `formal-conjectures`
+(`FormalConjectures/ErdosProblems/1160.lean` at commit
+`9097e2f90e66d2f6244209cb1c07f7120d17ec53`, Copyright 2026 The Formal
+Conjectures Authors, under the Apache License 2.0).
 -/
 
 @[expose] public section
